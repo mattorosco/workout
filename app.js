@@ -1,6 +1,5 @@
 import {
   buildSteps,
-  eyebrow,
   formatClock,
   infoFor,
   isoInTimeZone,
@@ -28,6 +27,7 @@ const state = {
   warm: "Hip + foot",
   lift: "Strength A",
   marks: {},
+  images: {},
 };
 
 let fadeToken = 0;
@@ -154,7 +154,9 @@ function attachSwipe(row) {
     }
     if (axis !== "x") return;
     dx = x;
-    const shown = Math.max(-12, Math.min(12, x * 0.2));
+    const rect = row.getBoundingClientRect();
+    const room = Math.min(28, Math.max(0, rect.left), Math.max(0, window.innerWidth - rect.right));
+    const shown = Math.max(-room, Math.min(room, x * 0.45));
     const el = body();
     if (el) el.style.transform = `translate3d(${shown}px,0,0)`;
   });
@@ -241,15 +243,10 @@ function playButton(attrs) {
 }
 
 function heroKids(day) {
-  const todayish = state.sel === state.view.today && state.view.mode !== "before" && state.view.mode !== "unknown";
   return [
-    h("div", { class: "hero-top" }, [
-      h("p", {
-        class: todayish ? "eyebrow is-today" : "eyebrow",
-        text: eyebrow(day, state.sel, state.view, state.data.weekLabel),
-      }),
+    complex() ? h("div", { class: "hero-top" }, [
       h("p", { class: "time", text: day.time }),
-    ]),
+    ]) : null,
     h("div", { class: "hero-title-row" }, [
       h("h1", { class: "hero-title", text: day.name }),
       playableBlocks(visibleBlocks(day, complex(), state.data), state.data).length
@@ -285,13 +282,14 @@ function exerciseRow(item, key, withTarget) {
   const copy = explain(item);
   const open = state.open.has(key);
   const tappable = Boolean(copy.body || copy.bullets.length);
+  const photo = state.images?.[view.name] || state.images?.[item.name];
   const explainBody = h("div", { class: "explain" }, [
     copy.bullets.length
       ? h("ul", {}, copy.bullets.map((line) => h("li", { text: line })))
       : (copy.body ? h("p", { text: copy.body }) : null),
   ]);
   const row = h("div", {
-    class: open ? "row is-open" : "row",
+    class: (open ? "row is-open" : "row") + (photo ? " has-photo" : ""),
     "data-name": view.name,
   }, [
     h("div", { class: "row-body" }, [
@@ -311,6 +309,7 @@ function exerciseRow(item, key, withTarget) {
         h("div", { class: "row-more-inner" }, [explainBody]),
       ]),
     ]),
+    photo ? photoButton(view.name, photo) : null,
   ]);
   paintMark(row, state.marks[view.name]);
   attachSwipe(row);
@@ -329,8 +328,60 @@ function extra() {
   ]);
 }
 
+function photoButton(name, file) {
+  const btn = h("button", {
+    type: "button",
+    class: "pic",
+    "data-photo": "./images/exercises/" + file,
+    "data-photo-name": name,
+    "aria-label": "Form picture for " + name,
+  });
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="2.1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.2 21v-5.2L6 12.2l3.6-1.1L12 13l2.4-1.9L18 12.2 15.8 15.8V21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  btn.addEventListener("pointerdown", (event) => event.stopPropagation());
+  btn.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    openPhoto(btn.dataset.photo, btn.dataset.photoName);
+  });
+  return btn;
+}
+
+function ensurePhotoSheet() {
+  if (document.getElementById("photo-sheet")) return;
+  const sheet = h("div", { id: "photo-sheet", class: "photo-sheet", hidden: true });
+  const backdrop = h("button", { type: "button", class: "photo-backdrop", "data-photo-close": "1", "aria-label": "Close picture" });
+  const card = h("div", { class: "photo-card", role: "dialog", "aria-modal": "true" }, [
+    h("button", { type: "button", class: "photo-close", "data-photo-close": "1", text: "Close" }),
+    h("img", { class: "photo-img", alt: "" }),
+  ]);
+  sheet.append(backdrop, card);
+  sheet.addEventListener("click", (event) => {
+    if (event.target.closest("[data-photo-close]")) closePhoto();
+  });
+  document.body.append(sheet);
+}
+
+function openPhoto(src, name) {
+  ensurePhotoSheet();
+  const sheet = document.getElementById("photo-sheet");
+  const img = sheet.querySelector(".photo-img");
+  img.src = src;
+  img.alt = name || "Exercise";
+  sheet.hidden = false;
+}
+
+function closePhoto() {
+  const sheet = document.getElementById("photo-sheet");
+  if (!sheet) return;
+  sheet.hidden = true;
+  const img = sheet.querySelector(".photo-img");
+  img.removeAttribute("src");
+}
+
 function section(id, title, body) {
   const open = state.sections.has(id);
+  const chevron = h("span", { class: "disclosure", "aria-hidden": "true" });
+  chevron.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M9 6.5 15 12 9 17.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   return h("section", { class: open ? "section is-open" : "section", "data-section-wrap": id }, [
     h("button", {
       type: "button",
@@ -339,7 +390,7 @@ function section(id, title, body) {
       "aria-expanded": open ? "true" : "false",
     }, [
       h("h2", { text: title }),
-      h("span", { class: "disclosure", text: open ? "Hide" : "Show" }),
+      chevron,
     ]),
     h("div", { class: "section-body" }, [
       h("div", { class: "section-body-inner" }, [body]),
@@ -404,11 +455,8 @@ function paintSelection(index) {
 
 function paintHero() {
   const day = state.data.days[state.sel];
-  const todayish = state.sel === state.view.today && state.view.mode !== "before" && state.view.mode !== "unknown";
-  const eye = document.querySelector(".eyebrow");
-  eye.textContent = eyebrow(day, state.sel, state.view, state.data.weekLabel);
-  eye.classList.toggle("is-today", todayish);
-  document.querySelector(".time").textContent = day.time;
+  const time = document.querySelector(".time");
+  if (time) time.textContent = day.time;
   document.querySelector(".hero-title").textContent = day.name;
   const sub = document.querySelector(".hero-sub");
   if (sub) sub.textContent = day.sub;
@@ -494,7 +542,6 @@ function toggleSection(id) {
   wrap.classList.toggle("is-open", open);
   const head = wrap.querySelector(".section-head");
   head.setAttribute("aria-expanded", open ? "true" : "false");
-  head.querySelector(".disclosure").textContent = open ? "Hide" : "Show";
 }
 
 function paintWarm() {
@@ -514,6 +561,7 @@ function paintLift() {
 }
 
 app.addEventListener("click", (event) => {
+  if (event.target.closest("[data-photo], [data-photo-close]")) return;
   const swiped = event.target.closest(".row");
   if (swiped && swiped.dataset.swiped === "1") {
     swiped.dataset.swiped = "";
@@ -557,6 +605,12 @@ async function boot() {
     const res = await fetch("./data/week.json", { cache: "no-store" });
     if (!res.ok) throw new Error("bad status");
     state.data = await res.json();
+    try {
+      const pics = await fetch("./images/exercises/manifest.json", { cache: "no-store" });
+      state.images = pics.ok ? await pics.json() : {};
+    } catch {
+      state.images = {};
+    }
   } catch {
     renderError("Couldn’t load this week. Check the connection and try again.");
     return;
