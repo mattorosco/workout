@@ -523,17 +523,23 @@ body:not(.is-complex) .time { visibility: hidden; }
 
 .mark {
   position: absolute;
-  right: 14px;
-  bottom: 4px;
+  right: 10px;
+  bottom: 8px;
   width: 14px;
-  height: 14px;
+  height: 18px;
   color: var(--ok);
   pointer-events: none;
 }
 
-.mark svg { display: block; }
+.mark svg { display: block; width: 14px; height: 18px; }
 
-.row.is-open.has-photo .mark { right: 52px; }
+.mark-down { color: #ff3b30; }
+
+@media (prefers-color-scheme: dark) {
+  .mark-down { color: #ff453a; }
+}
+
+.row.is-open.has-photo .mark { right: 48px; }
 
 .pic {
   position: absolute;
@@ -542,12 +548,15 @@ body:not(.is-complex) .time { visibility: hidden; }
   width: 44px;
   height: 44px;
   margin: 0;
-  padding: 0;
+  padding: 0 0 8px;
   border: 0;
   background: none;
   color: var(--secondary);
+  opacity: 0.45;
   display: none;
   place-items: center;
+  align-items: end;
+  justify-content: center;
 }
 
 .row.is-open .pic { display: grid; }
@@ -624,9 +633,27 @@ body:not(.is-complex) .time { visibility: hidden; }
 .explain ul {
   margin: 0;
   padding: 0 0 0 18px;
+  list-style: none;
+  font-size: 14px;
+  color: var(--secondary);
 }
 
-.explain li { margin: 0 0 6px; }
+.explain li {
+  margin: 0 0 6px;
+  position: relative;
+}
+
+.explain li::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 0.55em;
+  width: 7px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--secondary);
+  opacity: 0.4;
+}
 
 .explain li:last-child { margin-bottom: 0; }
 

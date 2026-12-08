@@ -90,7 +90,7 @@ function thumb(direction) {
     class: direction === "down" ? "mark mark-down" : "mark mark-up",
     "aria-label": direction === "down" ? "Disliked" : "Liked",
   });
-  span.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"${direction === "down" ? ' style="transform:scaleY(-1)"' : ""}><path d="M7.5 11.2V7.2a2 2 0 0 1 3.3-1.5L14 8.6h4.1a2 2 0 0 1 2 2.3l-.8 5.4a2 2 0 0 1-2 1.7H9.6a2.2 2.2 0 0 1-2.1-2.2v-4.6zM7.5 11.2H5.2A1.7 1.7 0 0 0 3.5 12.9v2.6A1.7 1.7 0 0 0 5.2 17.2h2.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  span.innerHTML = `<svg viewBox="0 0 14 18" width="14" height="18" aria-hidden="true"${direction === "down" ? ' style="transform:scaleY(-1)"' : ""}><path d="M4.6 9.2V5.4a1.5 1.5 0 0 1 2.6-1L9.6 6.8h2.2a1.5 1.5 0 0 1 1.5 1.7l-.6 4.6a1.5 1.5 0 0 1-1.5 1.3H6.2a1.6 1.6 0 0 1-1.6-1.6V9.2zM4.6 9.2H2.8A1.3 1.3 0 0 0 1.5 10.5v2.4A1.3 1.3 0 0 0 2.8 14.2h1.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
   return span;
 }
 
@@ -336,7 +336,7 @@ function photoButton(name, file) {
     "data-photo-name": name,
     "aria-label": "Form picture for " + name,
   });
-  btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="2.1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.2 21v-5.2L6 12.2l3.6-1.1L12 13l2.4-1.9L18 12.2 15.8 15.8V21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="none" stroke="currentColor" stroke-width="1.15"/><path d="M8.2 21v-5.2L6 12.2l3.6-1.1L12 13l2.4-1.9L18 12.2 15.8 15.8V21" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   btn.addEventListener("pointerdown", (event) => event.stopPropagation());
   btn.addEventListener("click", (event) => {
     event.preventDefault();
@@ -521,14 +521,14 @@ function setMode(mode) {
 
 function toggleRow(key) {
   if (!key) return;
-  if (state.open.has(key)) state.open.delete(key);
-  else state.open.add(key);
-  const open = state.open.has(key);
-  document.querySelectorAll(`[data-row="${CSS.escape(key)}"]`).forEach((node) => {
-    const row = node.closest(".row");
-    if (!row) return;
-    row.classList.toggle("is-open", open);
+  const willOpen = !state.open.has(key);
+  state.open.clear();
+  if (willOpen) state.open.add(key);
+  document.querySelectorAll(".row").forEach((row) => {
     const btn = row.querySelector(".row-main");
+    const rowKey = btn?.getAttribute("data-row");
+    const open = Boolean(rowKey && state.open.has(rowKey));
+    row.classList.toggle("is-open", open);
     if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
   });
 }
