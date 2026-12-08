@@ -154,7 +154,7 @@ function attachSwipe(row) {
     }
     if (axis !== "x") return;
     dx = x;
-    const shown = Math.max(-26, Math.min(26, x * 0.4));
+    const shown = Math.max(-12, Math.min(12, x * 0.2));
     const el = body();
     if (el) el.style.transform = `translate3d(${shown}px,0,0)`;
   });

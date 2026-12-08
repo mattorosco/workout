@@ -44,6 +44,7 @@
 
 html, body, #app {
   overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
   width: 100%;
   touch-action: pan-y;
@@ -170,6 +171,8 @@ button {
   border: 0;
   background: none;
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .dow,
@@ -313,15 +316,15 @@ body:not(.is-complex) .time { visibility: hidden; }
 .play::before {
   content: "";
   position: absolute;
-  top: -14px;
-  bottom: -14px;
-  left: -18px;
+  top: 50%;
   right: 0;
+  left: auto;
+  width: 44px;
+  height: 44px;
+  transform: translateY(-50%);
 }
 
 .hero-copy { overflow: hidden; }
-
-.hero-title-row .play::before { right: 0; left: -16px; }
 
 .play:active { opacity: 0.72; }
 
@@ -429,6 +432,7 @@ body:not(.is-complex) .time { visibility: hidden; }
 .row {
   position: relative;
   max-width: 100%;
+  overflow: hidden;
 }
 
 .row-body {
