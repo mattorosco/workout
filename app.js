@@ -117,7 +117,7 @@ function weekStrip() {
 
 function playButton(attrs) {
   const btn = h("button", { type: "button", class: "play", ...attrs });
-  btn.innerHTML = '<svg viewBox="0 0 14 12" width="14" height="12" aria-hidden="true"><path d="M1.1.7v10.6L12.8 6 1.1.7z" fill="currentColor"/></svg>';
+  btn.innerHTML = '<svg viewBox="0 0 13 16" width="13" height="16" aria-hidden="true"><path d="M1.7 1.3 11.5 8 1.7 14.7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   return btn;
 }
 

@@ -50,16 +50,16 @@ html, body {
 body {
   min-height: 100dvh;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 17px;
-  line-height: 22px;
+  font-size: 15px;
+  line-height: 19px;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   padding:
-    calc(8px + env(safe-area-inset-top))
-    max(16px, env(safe-area-inset-right))
-    calc(28px + env(safe-area-inset-bottom))
-    max(16px, env(safe-area-inset-left));
+    calc(7px + env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    calc(25px + env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
 }
 
 button {
@@ -77,10 +77,10 @@ button {
 .segment {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  height: 32px;
-  margin: 4px 0 20px;
+  height: 28px;
+  margin: 4px 0 18px;
   padding: 2px;
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--track);
 }
 
@@ -90,9 +90,9 @@ button {
   border: 0;
   background: transparent;
   border-radius: 7px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 18px;
+  line-height: 16px;
   color: var(--ink);
 }
 
@@ -104,12 +104,12 @@ button {
 .week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  height: 108px;
-  margin: 0 0 8px;
+  height: 95px;
+  margin: 0 0 7px;
 }
 
 .week button {
-  height: 108px;
+  height: 95px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -122,10 +122,10 @@ button {
 
 .dow,
 .tag {
-  height: 16px;
-  font-size: 12px;
+  height: 14px;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 16px;
+  line-height: 14px;
   color: var(--secondary);
 }
 
@@ -138,14 +138,14 @@ button {
 }
 
 .num {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 22px;
+  line-height: 19px;
   font-variant-numeric: tabular-nums;
   background: transparent;
   color: var(--ink);
@@ -173,10 +173,10 @@ button {
 }
 
 .phase {
-  height: 20px;
-  margin: 0 16px 4px;
-  font-size: 15px;
-  line-height: 20px;
+  height: 18px;
+  margin: 0 14px 4px;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--secondary);
   overflow: hidden;
   white-space: nowrap;
@@ -196,16 +196,16 @@ button {
 .hero-copy {
   background: var(--group);
   border: 0.5px solid var(--sep);
-  border-radius: 12px;
-  padding: 12px 16px 16px;
+  border-radius: 11px;
+  padding: 11px 14px 14px;
   margin-top: 4px;
 }
 
 .hero-top {
-  height: 32px;
+  height: 28px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   padding: 0;
 }
 
@@ -213,9 +213,9 @@ button {
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 18px;
+  line-height: 16px;
   color: var(--secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -225,12 +225,12 @@ button {
 .eyebrow.is-today { color: var(--accent); }
 
 .time {
-  width: 96px;
+  width: 84px;
   flex: none;
   margin: 0;
   text-align: right;
-  font-size: 15px;
-  line-height: 20px;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--secondary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -242,11 +242,11 @@ body:not(.is-complex) .time { visibility: hidden; }
 .play {
   position: relative;
   flex: none;
-  width: 32px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
   padding: 0;
-  border: 1.5px solid var(--ink);
-  border-radius: 4px;
+  border: 0;
+  border-radius: 0;
   background: transparent;
   color: var(--ink);
   display: grid;
@@ -268,19 +268,19 @@ body:not(.is-complex) .time { visibility: hidden; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  height: 82px;
-  margin: 8px 0 0;
+  gap: 11px;
+  height: 72px;
+  margin: 7px 0 0;
 }
 
 .hero-title {
-  height: 82px;
+  height: 72px;
   margin: 0;
   flex: 1;
   min-width: 0;
-  font-size: 34px;
+  font-size: 30px;
   font-weight: 700;
-  line-height: 41px;
+  line-height: 36px;
   letter-spacing: -0.4px;
   overflow: hidden;
   display: -webkit-box;
@@ -289,11 +289,11 @@ body:not(.is-complex) .time { visibility: hidden; }
 }
 
 .hero-sub {
-  height: 44px;
-  margin: 8px 0 0;
-  font-size: 17px;
+  height: 38px;
+  margin: 7px 0 0;
+  font-size: 15px;
   font-weight: 400;
-  line-height: 22px;
+  line-height: 19px;
   color: var(--secondary);
   overflow: hidden;
   display: -webkit-box;
@@ -302,11 +302,11 @@ body:not(.is-complex) .time { visibility: hidden; }
 }
 
 .hero-cap {
-  height: 88px;
-  margin: 8px 0 0;
-  font-size: 17px;
+  height: 76px;
+  margin: 7px 0 0;
+  font-size: 15px;
   font-weight: 400;
-  line-height: 22px;
+  line-height: 19px;
   color: var(--ink);
   overflow: hidden;
   display: -webkit-box;
@@ -314,23 +314,23 @@ body:not(.is-complex) .time { visibility: hidden; }
   -webkit-line-clamp: 4;
 }
 
-.block { margin-top: 28px; }
+.block { margin-top: 25px; }
 
 .block-head {
-  height: 44px;
+  height: 39px;
   display: flex;
   align-items: center;
-  padding: 0 16px;
+  padding: 0 14px;
 }
 
 .title-with-play {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 11px;
   width: 100%;
   min-width: 0;
-  height: 30px;
+  height: 26px;
 }
 
 .title-with-play h2 { flex: 1; }
@@ -339,9 +339,9 @@ body:not(.is-complex) .time { visibility: hidden; }
 .section-head h2 {
   margin: 0;
   min-width: 0;
-  font-size: 24px;
+  font-size: 21px;
   font-weight: 700;
-  line-height: 30px;
+  line-height: 26px;
   letter-spacing: -0.3px;
   white-space: nowrap;
   overflow: hidden;
@@ -349,10 +349,10 @@ body:not(.is-complex) .time { visibility: hidden; }
 }
 
 .block-note {
-  height: 40px;
-  margin: 0 16px 8px;
-  font-size: 15px;
-  line-height: 20px;
+  height: 36px;
+  margin: 0 14px 7px;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--secondary);
   overflow: hidden;
   display: -webkit-box;
@@ -367,13 +367,13 @@ body:not(.is-complex) .time { visibility: hidden; }
 
 .row-main {
   width: 100%;
-  height: 72px;
-  min-height: 72px;
-  max-height: 72px;
+  height: 64px;
+  min-height: 64px;
+  max-height: 64px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 16px 0 32px;
+  gap: 11px;
+  padding: 0 14px 0 20px;
   border: 0;
   background: transparent;
   text-align: left;
@@ -383,7 +383,7 @@ body:not(.is-complex) .time { visibility: hidden; }
   content: "";
   display: block;
   height: 0.5px;
-  margin-left: 32px;
+  margin-left: 20px;
   background: var(--sep);
 }
 
@@ -392,9 +392,9 @@ body:not(.is-complex) .time { visibility: hidden; }
 .name {
   flex: 1;
   min-width: 0;
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 400;
-  line-height: 24px;
+  line-height: 21px;
   letter-spacing: -0.02em;
   overflow: hidden;
   display: -webkit-box;
@@ -404,7 +404,7 @@ body:not(.is-complex) .time { visibility: hidden; }
 
 .dose {
   flex: none;
-  width: 160px;
+  width: 148px;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -412,21 +412,21 @@ body:not(.is-complex) .time { visibility: hidden; }
 }
 
 .dose-main {
-  max-width: 160px;
-  font-size: 19px;
+  max-width: 148px;
+  font-size: 17px;
   font-weight: 600;
-  line-height: 24px;
+  line-height: 21px;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .dose-sub {
-  height: 18px;
-  max-width: 160px;
-  font-size: 14px;
+  height: 16px;
+  max-width: 148px;
+  font-size: 12px;
   font-weight: 400;
-  line-height: 18px;
+  line-height: 16px;
   color: var(--secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -445,9 +445,9 @@ body:not(.is-complex) .time { visibility: hidden; }
 
 .explain {
   margin: 0;
-  padding: 0 16px 16px 32px;
-  font-size: 17px;
-  line-height: 22px;
+  padding: 0 14px 14px 20px;
+  font-size: 15px;
+  line-height: 19px;
   color: var(--secondary);
 }
 
@@ -459,19 +459,19 @@ body:not(.is-complex) .time { visibility: hidden; }
 }
 
 .refs {
-  margin-top: 20px;
-  scroll-margin-top: 12px;
+  margin-top: 18px;
+  scroll-margin-top: 11px;
 }
 
 .section + .section { margin-top: 0; }
 
 .section-head {
   width: 100%;
-  height: 48px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 7px;
   padding: 0 2px;
   border: 0;
   background: none;
@@ -484,9 +484,9 @@ body:not(.is-complex) .time { visibility: hidden; }
 
 .disclosure {
   flex: none;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 400;
-  line-height: 22px;
+  line-height: 19px;
   color: var(--accent);
 }
 
@@ -504,7 +504,7 @@ body:not(.is-complex) .time { visibility: hidden; }
 
 .rule,
 .table-row {
-  padding: 14px 16px 16px;
+  padding: 12px 14px 14px;
 }
 
 .rule + .rule,
@@ -514,25 +514,25 @@ body:not(.is-complex) .time { visibility: hidden; }
 
 .lead {
   margin: 0 0 2px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 18px;
+  line-height: 16px;
   color: var(--accent);
 }
 
 .rule h3,
 .t-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 22px;
+  line-height: 19px;
 }
 
 .rule p,
 .t-sub {
   margin: 4px 0 0;
-  font-size: 15px;
-  line-height: 20px;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--secondary);
 }
 
@@ -543,25 +543,25 @@ body:not(.is-complex) .time { visibility: hidden; }
   border-radius: 999px;
   background: var(--fill);
   color: var(--secondary);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 16px;
+  line-height: 14px;
 }
 
 .pill.ok { color: var(--ok); background: var(--ok-bg); }
 .pill.warn { color: var(--warn); background: var(--warn-bg); }
 
 .footnote {
-  margin: 28px 16px 0;
-  font-size: 13px;
-  line-height: 18px;
+  margin: 25px 14px 0;
+  font-size: 11px;
+  line-height: 16px;
   color: var(--secondary);
 }
 
 .message {
-  margin: 24px 16px;
-  font-size: 17px;
-  line-height: 22px;
+  margin: 21px 14px;
+  font-size: 15px;
+  line-height: 19px;
 }
 
 .message button {
@@ -570,7 +570,7 @@ body:not(.is-complex) .time { visibility: hidden; }
   background: none;
   padding: 0;
   color: var(--accent);
-  font-size: 17px;
+  font-size: 15px;
 }
 
 .player {
@@ -582,10 +582,10 @@ body:not(.is-complex) .time { visibility: hidden; }
   background: var(--bg);
   color: var(--ink);
   padding:
-    calc(8px + env(safe-area-inset-top))
-    max(20px, env(safe-area-inset-right))
-    calc(12px + env(safe-area-inset-bottom))
-    max(20px, env(safe-area-inset-left));
+    calc(7px + env(safe-area-inset-top))
+    max(18px, env(safe-area-inset-right))
+    calc(11px + env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
 }
 
 .player[hidden] { display: none; }
@@ -593,11 +593,11 @@ body:not(.is-complex) .time { visibility: hidden; }
 body.is-playing { overflow: hidden; }
 
 .player-top {
-  height: 44px;
+  height: 39px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 11px;
 }
 
 .player-top button,
@@ -605,9 +605,9 @@ body.is-playing { overflow: hidden; }
   border: 0;
   background: none;
   color: var(--accent);
-  font-size: 17px;
-  line-height: 22px;
-  padding: 10px 4px;
+  font-size: 15px;
+  line-height: 19px;
+  padding: 9px 4px;
   border-radius: 8px;
 }
 
@@ -616,8 +616,8 @@ body.is-playing { overflow: hidden; }
 .p-block {
   margin: 0;
   min-width: 0;
-  font-size: 15px;
-  line-height: 20px;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -626,7 +626,7 @@ body.is-playing { overflow: hidden; }
 
 .track {
   height: 3px;
-  margin: 0 0 8px;
+  margin: 0 0 7px;
   border-radius: 999px;
   background: var(--fill);
   overflow: hidden;
@@ -648,20 +648,20 @@ body.is-playing { overflow: hidden; }
 }
 
 .p-eye {
-  height: 18px;
+  height: 16px;
   margin: 0;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 18px;
+  line-height: 16px;
   color: var(--accent);
 }
 
 .p-title {
-  height: 68px;
+  height: 60px;
   margin: 4px 0 0;
-  font-size: 28px;
+  font-size: 25px;
   font-weight: 700;
-  line-height: 34px;
+  line-height: 30px;
   letter-spacing: -0.4px;
   overflow: hidden;
   display: -webkit-box;
@@ -670,10 +670,10 @@ body.is-playing { overflow: hidden; }
 }
 
 .p-dose {
-  height: 22px;
+  height: 19px;
   margin: 4px 0 0;
-  font-size: 17px;
-  line-height: 22px;
+  font-size: 15px;
+  line-height: 19px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--secondary);
@@ -681,7 +681,7 @@ body.is-playing { overflow: hidden; }
 
 .p-stage {
   flex: 1;
-  min-height: 120px;
+  min-height: 106px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -691,10 +691,10 @@ body.is-playing { overflow: hidden; }
 
 .clock {
   margin: 0;
-  height: 96px;
-  font-size: 92px;
+  height: 84px;
+  font-size: 81px;
   font-weight: 600;
-  line-height: 96px;
+  line-height: 84px;
   letter-spacing: -2px;
   font-variant-numeric: tabular-nums;
 }
@@ -704,8 +704,8 @@ body.is-playing { overflow: hidden; }
 .p-read {
   margin: 0;
   max-width: 34em;
-  font-size: 20px;
-  line-height: 26px;
+  font-size: 18px;
+  line-height: 23px;
   font-weight: 400;
 }
 
@@ -713,17 +713,17 @@ body.is-playing { overflow: hidden; }
   display: block;
   margin-top: 8px;
   color: var(--secondary);
-  font-size: 17px;
-  line-height: 22px;
+  font-size: 15px;
+  line-height: 19px;
 }
 
 .p-cap,
 .p-next {
-  height: 22px;
+  height: 19px;
   margin: 0;
   text-align: center;
-  font-size: 15px;
-  line-height: 22px;
+  font-size: 13px;
+  line-height: 19px;
   color: var(--secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -733,7 +733,7 @@ body.is-playing { overflow: hidden; }
 .p-next { margin-bottom: 8px; }
 
 .controls {
-  height: 48px;
+  height: 42px;
   display: grid;
   grid-template-columns: 1fr 1.2fr 1fr;
   align-items: center;
@@ -742,24 +742,24 @@ body.is-playing { overflow: hidden; }
 .controls button:disabled { opacity: 0.35; }
 
 .done {
-  height: 50px;
+  height: 44px;
   margin-top: 4px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--accent);
   color: #ffffff;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
 }
 
 .done:active { opacity: 0.8; }
 
 .hint {
-  height: 32px;
-  margin: 8px 0 0;
+  height: 28px;
+  margin: 7px 0 0;
   text-align: center;
-  font-size: 13px;
-  line-height: 16px;
+  font-size: 11px;
+  line-height: 14px;
   color: var(--secondary);
 }
 
