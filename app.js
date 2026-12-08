@@ -336,7 +336,7 @@ function photoButton(name, file) {
     "data-photo-name": name,
     "aria-label": "Form picture for " + name,
   });
-  btn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="none" stroke="currentColor" stroke-width="1.15"/><path d="M8.2 21v-5.2L6 12.2l3.6-1.1L12 13l2.4-1.9L18 12.2 15.8 15.8V21" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="none" stroke="currentColor" stroke-width="1.15"/><path d="M8.2 21v-5.2L6 12.2l3.6-1.1L12 13l2.4-1.9L18 12.2 15.8 15.8V21" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   btn.addEventListener("pointerdown", (event) => event.stopPropagation());
   btn.addEventListener("click", (event) => {
     event.preventDefault();
@@ -366,7 +366,7 @@ function openPhoto(src, name) {
   const sheet = document.getElementById("photo-sheet");
   const img = sheet.querySelector(".photo-img");
   img.src = src;
-  img.alt = name ? "Line drawing of " + name : "Line drawing";
+  img.alt = name || "Exercise";
   sheet.hidden = false;
 }
 
