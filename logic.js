@@ -191,6 +191,38 @@ export function visibleBlocks(day, complex, data) {
     .filter((block) => complex || !block.complexOnly);
 }
 
+const UNPLAYABLE_KINDS = new Set(["run", "walk", "check", "after", "rest"]);
+
+function isTimedWork(item) {
+  if (!item || item.kind === "cue" || item.kind === "expand") return false;
+  const ready = hydrateItem(item);
+  return ready.kind !== "cue" && (typeof ready.reps === "number" || typeof ready.seconds === "number");
+}
+
+function isCardioName(name) {
+  return /\b(run|walk)\b/i.test(String(name || ""));
+}
+
+export function isPlayableBlock(block, data) {
+  if (!block || UNPLAYABLE_KINDS.has(block.kind)) return false;
+  if (/^(run|walk|rest|check-in)\b/i.test(String(block.heading || ""))) return false;
+  const works = [];
+  for (const item of block.items || []) {
+    if (item.kind === "expand" && data?.shared?.[item.expand]) {
+      for (const inner of data.shared[item.expand].items || []) {
+        if (isTimedWork(inner) && !isCardioName(inner.name)) works.push(inner);
+      }
+    } else if (isTimedWork(item) && !isCardioName(item.name)) {
+      works.push(item);
+    }
+  }
+  return works.length > 0;
+}
+
+export function playableBlocks(blocks, data) {
+  return (blocks || []).filter((block) => isPlayableBlock(block, data));
+}
+
 function unitWord(item) {
   return item.unit || "reps";
 }

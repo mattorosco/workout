@@ -4,7 +4,9 @@ import {
   formatClock,
   infoFor,
   isoInTimeZone,
+  isPlayableBlock,
   loadMode,
+  playableBlocks,
   presentRow,
   saveMode,
   selectIndex,
@@ -130,7 +132,7 @@ function weekStrip() {
 
 function playButton(attrs) {
   const btn = h("button", { type: "button", class: "play", ...attrs });
-  btn.innerHTML = '<svg viewBox="0 0 13 16" width="13" height="16" aria-hidden="true"><path d="M1.7 1.3 11.5 8 1.7 14.7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  btn.innerHTML = '<svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M4.4 2.5Q1.7 1.1 2.5 3.8L10.4 7.2Q13.2 8 10.4 8.8L2.5 12.2Q1.7 14.9 4.4 13.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   return btn;
 }
 
@@ -146,7 +148,9 @@ function heroKids(day) {
     ]),
     h("div", { class: "hero-title-row" }, [
       h("h1", { class: "hero-title", text: day.name }),
-      playButton({ "data-play": "day", "aria-label": `Play ${day.name}` }),
+      playableBlocks(visibleBlocks(day, complex(), state.data), state.data).length
+        ? playButton({ "data-play": "day", "aria-label": `Play ${day.name}` })
+        : null,
     ]),
     complex() ? h("p", { class: "hero-sub", text: day.sub }) : null,
     h("p", { class: "hero-cap", text: day.cap }),
@@ -161,7 +165,9 @@ function dayBlocks(day) {
       h("div", { class: "block-head" }, [
         h("div", { class: "title-with-play" }, [
           h("h2", { text: block.heading }),
-          playButton({ "data-play": String(bi), "aria-label": `Play ${block.heading}` }),
+          isPlayableBlock(block, state.data)
+            ? playButton({ "data-play": String(bi), "aria-label": `Play ${block.heading}` })
+            : null,
         ]),
       ]),
       note != null ? h("p", { class: "block-note", text: note }) : null,
@@ -566,7 +572,9 @@ function speak(text, ondone) {
 
 function startPlay(which) {
   const blocks = visibleBlocks(state.data.days[state.sel], complex(), state.data);
-  const chosen = which === "day" ? blocks : [blocks[Number(which)]].filter(Boolean);
+  const chosen = which === "day"
+    ? playableBlocks(blocks, state.data)
+    : [blocks[Number(which)]].filter((block) => block && isPlayableBlock(block, state.data));
   if (!chosen.length) return;
   const steps = buildSteps(chosen, state.data);
   primeAudio();

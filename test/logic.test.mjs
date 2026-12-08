@@ -5,10 +5,12 @@ import {
   buildSteps,
   eyebrow,
   infoFor,
+  isPlayableBlock,
   isoInTimeZone,
   parseDose,
   presentRow,
   selectIndex,
+  playableBlocks,
   visibleBlocks,
   workSpeech,
 } from "../logic.js";
@@ -144,6 +146,18 @@ test("every work item stores timing and every named move has how-to info", () =>
   assert.equal(data.weekTable.rows.length, 7);
   assert.equal(data.progression.length, 4);
   assert.equal(data.rules.length, 3);
+});
+
+test("play is only on follow-along blocks and day play skips runs and walks", () => {
+  const monday = visibleBlocks(data.days[0], false, data);
+  assert.deepEqual(monday.filter((b) => isPlayableBlock(b, data)).map((b) => b.heading), ["Warm-up", "Shoulder rehab", "Push, arm-safe"]);
+  assert.equal(isPlayableBlock(monday.find((b) => b.heading === "Run"), data), false);
+  const sunday = visibleBlocks(data.days[6], false, data);
+  assert.equal(isPlayableBlock(sunday.find((b) => b.heading === "Walk"), data), false);
+  assert.equal(isPlayableBlock(sunday.find((b) => b.heading === "Hip + foot mini"), data), true);
+  const saturday = visibleBlocks(data.days[5], true, data);
+  assert.equal(playableBlocks(saturday, data).some((b) => b.kind === "run" || b.heading === "Optional"), false);
+  assert.ok(playableBlocks(saturday, data).length > 0);
 });
 
 test("run prep expands inside the warm-up when playing", () => {
