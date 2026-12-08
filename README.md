@@ -69,4 +69,4 @@ Between sets, the player uses `rest`. Between exercises, `gap: "rest"` uses that
 
 ## Pages
 
-GitHub Pages serves this repo from the `main` branch, folder `/` (root). `.nojekyll` is present so every file is published. The service worker is network-first for `data/week.json`, so a new week shows up on the next open when the phone is online, and the last copy is used offline.
+GitHub Pages serves this repo from the `main` branch, folder `/` (root). `.nojekyll` is present so every file is published. `sw.js` precaches the app shell and `data/week.json`. `index.html` and `data/week.json` are network-first, so a new week shows up on the next open when the phone is online, and the last copy is used offline. CSS, JavaScript, and icons are cache-first.

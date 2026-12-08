@@ -567,7 +567,6 @@ async function boot() {
   state.marks = loadMarks();
   persistMarks();
   render();
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
 
 /* Guided player. The first speak() runs inside the tap, which iOS requires. */

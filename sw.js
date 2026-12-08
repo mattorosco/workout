@@ -1,4 +1,4 @@
-const CACHE = "workout-shell-v1";
+const CACHE = "workout-v2";
 
 const SHELL = [
   "./",
@@ -6,6 +6,7 @@ const SHELL = [
   "./styles.css",
   "./app.js",
   "./logic.js",
+  "./speech.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -29,24 +30,53 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  event.respondWith(networkFirst(req));
+  if (isWeekData(url) || isAppDocument(url, request)) {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+  event.respondWith(cacheFirst(request));
 });
 
-async function networkFirst(req) {
+function isWeekData(url) {
+  return url.pathname.endsWith("/data/week.json");
+}
+
+function isAppDocument(url, request) {
+  if (request.mode === "navigate") return true;
+  return url.pathname.endsWith("/index.html") || url.pathname.endsWith("/");
+}
+
+async function networkFirst(request) {
   const cache = await caches.open(CACHE);
-  const url = new URL(req.url);
-  const isWeek = url.pathname.endsWith("/data/week.json");
+  const url = new URL(request.url);
+  const networkRequest = isWeekData(url)
+    ? new Request(url.toString(), { cache: "no-store", credentials: "same-origin" })
+    : request;
   try {
-    const res = await fetch(isWeek ? new Request(url.toString(), { cache: "no-store", credentials: "same-origin" }) : req);
-    if (res.ok && res.type === "basic") await cache.put(req, res.clone());
-    return res;
+    const response = await fetch(networkRequest);
+    if (response.ok && response.type === "basic" && !response.redirected) {
+      await cache.put(request, response.clone());
+    }
+    return response;
   } catch (err) {
-    const cached = await cache.match(req) || (req.mode === "navigate" ? await cache.match("./index.html") : null);
+    const cached = await cache.match(request)
+      || (request.mode === "navigate" ? await cache.match("./index.html") || await cache.match("./") : null);
     if (cached) return cached;
     throw err;
   }
+}
+
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok && response.type === "basic" && !response.redirected) {
+    await cache.put(request, response.clone());
+  }
+  return response;
 }
