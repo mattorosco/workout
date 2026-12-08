@@ -16,6 +16,8 @@ import {
 const app = document.getElementById("app");
 const playerEl = document.getElementById("player");
 
+const MARK_KEY = "workout-marks";
+
 const state = {
   data: null,
   view: null,
@@ -25,6 +27,7 @@ const state = {
   sections: new Set(),
   warm: "Hip + foot",
   lift: "Strength A",
+  marks: {},
 };
 
 let fadeToken = 0;
@@ -57,7 +60,106 @@ function complex() {
 
 function explain(item) {
   const info = infoFor(item.name, state.data);
-  return { body: info?.brief || item.cue || "", safety: info?.safety || "" };
+  const bullets = info?.bullets || [];
+  return { bullets, body: bullets.length ? "" : (item.cue || "") };
+}
+
+function loadMarks() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MARK_KEY) || "null");
+    if (raw && raw.marks && typeof raw.marks === "object") return { ...raw.marks };
+  } catch {
+    // Ignore a bad or blocked store and start with no marks.
+  }
+  return {};
+}
+
+function marksDocument() {
+  return { version: 1, source: MARK_KEY, marks: { ...state.marks } };
+}
+
+function persistMarks() {
+  const doc = marksDocument();
+  try { localStorage.setItem(MARK_KEY, JSON.stringify(doc)); } catch { /* private mode */ }
+  window.workoutMarks = doc;
+  return doc;
+}
+
+function thumb(direction) {
+  const span = h("span", {
+    class: direction === "down" ? "mark mark-down" : "mark mark-up",
+    "aria-label": direction === "down" ? "Disliked" : "Liked",
+  });
+  span.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"${direction === "down" ? ' style="transform:scaleY(-1)"' : ""}><path d="M7.5 11.2V7.2a2 2 0 0 1 3.3-1.5L14 8.6h4.1a2 2 0 0 1 2 2.3l-.8 5.4a2 2 0 0 1-2 1.7H9.6a2.2 2.2 0 0 1-2.1-2.2v-4.6zM7.5 11.2H5.2A1.7 1.7 0 0 0 3.5 12.9v2.6A1.7 1.7 0 0 0 5.2 17.2h2.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  return span;
+}
+
+function paintMark(row, value) {
+  row.querySelector(".mark")?.remove();
+  if (value === "up" || value === "down") row.append(thumb(value));
+}
+
+function setMark(name, direction) {
+  if (!name) return;
+  const next = state.marks[name] === direction ? null : direction;
+  if (next) state.marks[name] = next;
+  else delete state.marks[name];
+  persistMarks();
+  document.querySelectorAll(".row").forEach((row) => {
+    if (row.dataset.name === name) paintMark(row, next);
+  });
+}
+
+function attachSwipe(row) {
+  let sx = 0;
+  let sy = 0;
+  let dx = 0;
+  let active = false;
+  let axis = "";
+  const body = () => row.querySelector(".row-body");
+  const end = () => {
+    const moved = dx;
+    const horizontal = axis === "x";
+    active = false;
+    axis = "";
+    dx = 0;
+    row.classList.remove("is-dragging");
+    const el = body();
+    if (el) el.style.transform = "";
+    if (!horizontal || !row.classList.contains("is-open")) return;
+    if (Math.abs(moved) > 12) row.dataset.swiped = "1";
+    if (moved >= 60) setMark(row.dataset.name, "up");
+    else if (moved <= -60) setMark(row.dataset.name, "down");
+  };
+  row.addEventListener("pointerdown", (event) => {
+    if (!row.classList.contains("is-open") || event.button > 0) return;
+    active = true;
+    axis = "";
+    dx = 0;
+    sx = event.clientX;
+    sy = event.clientY;
+  });
+  row.addEventListener("pointermove", (event) => {
+    if (!active || !row.classList.contains("is-open")) return;
+    const x = event.clientX - sx;
+    const y = event.clientY - sy;
+    if (!axis) {
+      if (Math.abs(x) < 8 && Math.abs(y) < 8) return;
+      axis = Math.abs(x) > Math.abs(y) * 1.25 ? "x" : "y";
+      if (axis === "y") {
+        active = false;
+        return;
+      }
+      row.classList.add("is-dragging");
+    }
+    if (axis !== "x") return;
+    dx = x;
+    const shown = Math.max(-26, Math.min(26, x * 0.4));
+    const el = body();
+    if (el) el.style.transform = `translate3d(${shown}px,0,0)`;
+  });
+  row.addEventListener("pointerup", end);
+  row.addEventListener("pointercancel", end);
 }
 
 function rowView(item, withTarget) {
@@ -79,11 +181,13 @@ function render() {
       ]),
       chatLink(),
     ]),
-    weekStrip(),
-    complex() ? h("p", { class: "phase", text: data.meta }) : null,
-    h("div", { class: "hero-copy" }, heroKids(day)),
-    h("div", { id: "day-panel" }, dayBlocks(day)),
-    extra(),
+    h("div", { class: "sheet" }, [
+      weekStrip(),
+      complex() ? h("p", { class: "phase", text: data.meta }) : null,
+      h("div", { class: "hero-copy" }, heroKids(day)),
+      h("div", { id: "day-panel" }, dayBlocks(day)),
+      extra(),
+    ]),
   );
 }
 
@@ -178,40 +282,39 @@ function dayBlocks(day) {
 
 function exerciseRow(item, key, withTarget) {
   const view = rowView(item, withTarget);
-  const copy = explain(item, withTarget);
+  const copy = explain(item);
   const open = state.open.has(key);
-  const tappable = Boolean(copy.body || copy.safety);
-  const main = h("button", {
-    type: "button",
-    class: "row-main",
-    "data-row": tappable ? key : null,
-    "aria-expanded": tappable ? (open ? "true" : "false") : null,
+  const tappable = Boolean(copy.body || copy.bullets.length);
+  const explainBody = h("div", { class: "explain" }, [
+    copy.bullets.length
+      ? h("ul", {}, copy.bullets.map((line) => h("li", { text: line })))
+      : (copy.body ? h("p", { text: copy.body }) : null),
+  ]);
+  const row = h("div", {
+    class: open ? "row is-open" : "row",
+    "data-name": view.name,
   }, [
-    h("span", { class: "name", text: view.name }),
-    h("span", { class: "dose" }, [
-      h("span", { class: "dose-main", text: view.doseMain }),
-      h("span", { class: "dose-sub", text: view.sub || "" }),
+    h("div", { class: "row-body" }, [
+      h("button", {
+        type: "button",
+        class: "row-main",
+        "data-row": tappable ? key : null,
+        "aria-expanded": tappable ? (open ? "true" : "false") : null,
+      }, [
+        h("span", { class: "name", text: view.name }),
+        h("span", { class: "dose" }, [
+          h("span", { class: "dose-main", text: view.doseMain }),
+          h("span", { class: "dose-sub", text: view.sub || "" }),
+        ]),
+      ]),
+      h("div", { class: "row-more" }, [
+        h("div", { class: "row-more-inner" }, [explainBody]),
+      ]),
     ]),
   ]);
-  const more = h("div", { class: "row-more" }, [
-    h("div", { class: "row-more-inner" }, [
-      h("div", { class: "explain", "data-row": tappable ? key : null }, [
-        copy.body ? h("p", { text: copy.body }) : null,
-        copy.safety ? h("p", { class: "safety", text: copy.safety }) : null,
-      ].filter(Boolean).length ? [
-        copy.body ? h("p", { style: "margin:0", text: copy.body }) : null,
-        copy.safety ? h("p", { class: "safety", text: copy.safety }) : null,
-      ] : [h("p", { text: "" })]),
-    ]),
-  ]);
-  // Rebuild explain cleanly. The nested attempt above is messy if both exist.
-  more.querySelector(".row-more-inner").replaceChildren(
-    h("div", { class: "explain" }, [
-      copy.body ? h("p", { text: copy.body }) : null,
-      copy.safety ? h("p", { class: "safety", text: copy.safety }) : null,
-    ]),
-  );
-  return h("div", { class: open ? "row is-open" : "row" }, [main, more]);
+  paintMark(row, state.marks[view.name]);
+  attachSwipe(row);
+  return row;
 }
 
 function extra() {
@@ -411,6 +514,11 @@ function paintLift() {
 }
 
 app.addEventListener("click", (event) => {
+  const swiped = event.target.closest(".row");
+  if (swiped && swiped.dataset.swiped === "1") {
+    swiped.dataset.swiped = "";
+    return;
+  }
   const tabs = event.target.closest("[data-tabs]");
   if (tabs) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -456,6 +564,8 @@ async function boot() {
   state.view = selectIndex(isoInTimeZone(new Date()), state.data);
   state.sel = state.view.sel;
   state.mode = loadMode(localStorage);
+  state.marks = loadMarks();
+  persistMarks();
   render();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 }

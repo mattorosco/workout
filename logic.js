@@ -223,6 +223,11 @@ export function playableBlocks(blocks, data) {
   return (blocks || []).filter((block) => isPlayableBlock(block, data));
 }
 
+export function applyMark(current, direction) {
+  if (direction !== "up" && direction !== "down") return current || null;
+  return current === direction ? null : direction;
+}
+
 function unitWord(item) {
   return item.unit || "reps";
 }

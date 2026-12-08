@@ -5,6 +5,7 @@ import {
   buildSteps,
   eyebrow,
   infoFor,
+  applyMark,
   isPlayableBlock,
   isoInTimeZone,
   parseDose,
@@ -146,6 +147,13 @@ test("every work item stores timing and every named move has how-to info", () =>
   assert.equal(data.weekTable.rows.length, 7);
   assert.equal(data.progression.length, 4);
   assert.equal(data.rules.length, 3);
+});
+
+test("a matching swipe clears a like or dislike", () => {
+  assert.equal(applyMark(null, "up"), "up");
+  assert.equal(applyMark("up", "up"), null);
+  assert.equal(applyMark("up", "down"), "down");
+  assert.equal(applyMark("down", "down"), null);
 });
 
 test("play is only on follow-along blocks and day play skips runs and walks", () => {
