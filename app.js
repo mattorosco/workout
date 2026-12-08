@@ -69,15 +69,16 @@ function render() {
   const data = state.data;
   const day = data.days[state.sel];
   app.replaceChildren(
-    h("div", { class: "segment", role: "group", "aria-label": "Detail" }, [
+    h("div", { class: "segment modes", role: "group", "aria-label": "Detail" }, [
       modeButton("Simple"),
       modeButton("Complex"),
+      h("button", { type: "button", "data-tabs": "1", "aria-pressed": "false", text: "Tabs" }),
     ]),
     weekStrip(),
     complex() ? h("p", { class: "phase", text: data.meta }) : null,
     h("div", { class: "hero-copy" }, heroKids(day)),
     h("div", { id: "day-panel" }, dayBlocks(day)),
-    complex() ? extra() : null,
+    extra(),
   );
 }
 
@@ -116,7 +117,7 @@ function weekStrip() {
 
 function playButton(attrs) {
   const btn = h("button", { type: "button", class: "play", ...attrs });
-  btn.innerHTML = '<svg viewBox="0 0 22 16" width="22" height="16" aria-hidden="true"><path d="M8.4 4.1v7.8L15.4 8 8.4 4.1z" fill="#fff"/></svg>';
+  btn.innerHTML = '<svg viewBox="0 0 14 12" width="14" height="12" aria-hidden="true"><path d="M1.1.7v10.6L12.8 6 1.1.7z" fill="currentColor"/></svg>';
   return btn;
 }
 
@@ -197,7 +198,7 @@ function exerciseRow(item, key, withTarget) {
 function extra() {
   const data = state.data;
   return h("div", { class: "refs", id: "extra" }, [
-    section("rules", "Runs, walks and pain rules", h("div", { class: "group" }, data.rules.map(ruleRow))),
+    section("rules", "Runs and walks", h("div", { class: "group" }, data.rules.map(ruleRow))),
     section("warm", "Warm-ups", warmBody()),
     section("lift", "Strength doses", liftBody()),
     section("progress", "Progression", h("div", { class: "group" }, data.progression.map(ruleRow))),
@@ -391,6 +392,12 @@ function paintLift() {
 }
 
 app.addEventListener("click", (event) => {
+  const tabs = event.target.closest("[data-tabs]");
+  if (tabs) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("extra")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    return;
+  }
   const mode = event.target.closest("[data-mode]");
   if (mode) { setMode(mode.dataset.mode); return; }
   const day = event.target.closest("[data-day]");

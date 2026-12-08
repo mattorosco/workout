@@ -4,7 +4,7 @@ Installable workout page for the current week. Open it in Safari, add it to the 
 
 Live site: https://mattorosco.github.io/workout/
 
-The page opens on today’s session in America/Chicago. Tap another day in the week strip to switch. Simple mode is the default and is saved in `localStorage`. Complex mode adds notes, the session subtitle, and the reference sections.
+The page opens on today’s session in America/Chicago. Tap another day in the week strip to switch. Simple mode is the default and is saved in `localStorage`. Complex mode adds the phase line, session subtitle, time, and block notes. The reference sections are always below the day. The Tabs pill scrolls to them and does not change the mode.
 
 Weekly content lives in [`data/week.json`](data/week.json). Replace that file to publish next week. The app shell does not need to change.
 
