@@ -1,1 +1,72 @@
-# workout
+# Workout
+
+Installable workout page for the current week. Open it in Safari, add it to the iPhone home screen, and it launches full screen.
+
+Live site: https://mattorosco.github.io/workout/
+
+The page opens on today’s session in America/Chicago. Tap another day in the week strip to switch. Simple mode is the default and is saved in `localStorage`. Complex mode adds notes, the session subtitle, and the reference sections.
+
+Weekly content lives in [`data/week.json`](data/week.json). Replace that file to publish next week. The app shell does not need to change.
+
+## Preview locally
+
+```bash
+python3 -m http.server 8765
+```
+
+Open http://127.0.0.1:8765/. A static server is required so the module scripts and the service worker load.
+
+## `data/week.json`
+
+| Field | Meaning |
+| --- | --- |
+| `schemaVersion` | Schema number. Currently `1`. |
+| `weekStart`, `weekEnd` | Inclusive `YYYY-MM-DD` dates. Today is chosen in `America/Chicago`. |
+| `weekLabel` | Short label such as `Week 2`. |
+| `phase`, `focus`, `meta` | Phase line shown with the reference sections. |
+| `footnote` | Line under the reference sections. |
+| `aliases` | Map of display names to `info` keys. |
+| `info` | How-to lookup. Each value is `{ "bullets": ["…", "…"] }` with 2–4 short bullets. Names match the text before ` · `. |
+| `rules` | Reference rows: `lead`, `title`, `detail`, optional `status` and `tone` (`ok` or `warn`). |
+| `progression` | Same row shape as `rules`. |
+| `weekTable` | `{ "columns": [...], "rows": [[...], ...] }`. |
+| `shared` | Reusable blocks, keyed by id. |
+| `days` | The seven sessions, Monday first. |
+
+### A day
+
+`id`, `short`, `date`, `iso`, `label`, `tag`, `name`, `sub`, `time`, `cap`, and `blocks`.
+
+A block is either `{ "use": "sharedId" }` or an inline block:
+
+`heading`, `kicker`, `kind` (`warmup`, `run`, `walk`, `rehab`, `mini`, `strength`, `push`, `pull`, `optional`), `gap` (`rest` or `transition`), `rest` (seconds), optional `note`, optional `complexOnly`, and `items`.
+
+### An exercise
+
+`name`, `dose`, optional `cue`, optional `target` (shown on the strength reference), and timing:
+
+| Field | Meaning |
+| --- | --- |
+| `kind` | `work` (default), `cue`, or `expand`. |
+| `sets` | Number of sets. |
+| `reps` | Reps per set, when it is not timed. |
+| `seconds` | Hold or effort length, when it is timed. |
+| `perSide` | Repeat on the left and the right. |
+| `eachWay` | Two directions, such as band walks. |
+| `rest` | Seconds between sets. |
+| `secPerRep` | Seconds counted per rep. Default is 3. |
+| `unit` | Spoken unit, usually `reps` or `steps`. |
+| `setLabels` | Optional label per set. |
+| `expand` | Shared block id to play instead of this row (`kind: "expand"`). |
+| `playName`, `playDose`, `speak` | What the player says when the row is a substitute. |
+| `audio` | Optional. `intro`, `work`, `cue`, or `bullets` (array of URLs). A URL plays instead of speech for that phrase. |
+
+`kind: "cue"` is spoken and not timed. `kind: "expand"` is one row on the page and the moves from `shared[expand]` in the player.
+
+If `sets`, `reps`, or `seconds` are omitted, the app parses `dose` (`2 × 10`, `3 × 35 sec`, `15–20 min`, `10 / side`).
+
+Between sets, the player uses `rest`. Between exercises, `gap: "rest"` uses that rest when it is at least 30 seconds. Otherwise it uses a short transition (about 20 seconds, or 8 seconds into a cue).
+
+## Pages
+
+GitHub Pages serves this repo from the `main` branch, folder `/` (root). `.nojekyll` is present so every file is published. The service worker is network-first for `data/week.json`, so a new week shows up on the next open when the phone is online, and the last copy is used offline.

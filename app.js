@@ -1,0 +1,738 @@
+import {
+  buildSteps,
+  eyebrow,
+  formatClock,
+  infoFor,
+  isoInTimeZone,
+  loadMode,
+  presentRow,
+  saveMode,
+  selectIndex,
+  visibleBlocks,
+} from "./logic.js";
+
+const app = document.getElementById("app");
+const playerEl = document.getElementById("player");
+
+const state = {
+  data: null,
+  view: null,
+  sel: 0,
+  mode: "Simple",
+  open: new Set(),
+  sections: new Set(),
+  warm: "Hip + foot",
+  lift: "Strength A",
+};
+
+let fadeToken = 0;
+let fading = false;
+let pendingDay = null;
+
+let audioCtx = null;
+let keeper = null;
+let session = null;
+let speakGen = 0;
+
+function h(tag, attrs = {}, kids = []) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value == null || value === false) continue;
+    if (key === "class") node.className = value;
+    else if (key === "text") node.textContent = value;
+    else node.setAttribute(key, value);
+  }
+  for (const kid of [].concat(kids)) {
+    if (kid == null || kid === false) continue;
+    node.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return node;
+}
+
+function complex() {
+  return state.mode === "Complex";
+}
+
+function explain(item) {
+  const info = infoFor(item.name, state.data);
+  return { body: info?.brief || item.cue || "", safety: info?.safety || "" };
+}
+
+function rowView(item, withTarget) {
+  const row = presentRow(item);
+  if (withTarget && item.target) row.sub = item.target;
+  return row;
+}
+
+function render() {
+  document.body.classList.toggle("is-complex", complex());
+  const data = state.data;
+  const day = data.days[state.sel];
+  app.replaceChildren(
+    h("div", { class: "segment", role: "group", "aria-label": "Detail" }, [
+      modeButton("Simple"),
+      modeButton("Complex"),
+    ]),
+    weekStrip(),
+    complex() ? h("p", { class: "phase", text: data.meta }) : null,
+    h("div", { class: "hero-copy" }, heroKids(day)),
+    h("div", { id: "day-panel" }, dayBlocks(day)),
+    complex() ? extra() : null,
+  );
+}
+
+function modeButton(mode) {
+  return h("button", {
+    type: "button",
+    "data-mode": mode,
+    "aria-pressed": state.mode === mode ? "true" : "false",
+    text: mode,
+  });
+}
+
+function weekStrip() {
+  const { data, view, sel } = state;
+  return h("div", { class: "week", role: "tablist", "aria-label": "Days" }, data.days.map((day, i) => {
+    const classes = ["day"];
+    if (i === sel) classes.push("is-selected");
+    if (view.mode === "in" && i === view.today) classes.push("is-today");
+    if (view.mode === "after" && i === view.today) classes.push("is-today");
+    if (view.mode === "in" && i < view.today) classes.push("is-past");
+    return h("button", {
+      type: "button",
+      class: classes.join(" "),
+      role: "tab",
+      "data-day": String(i),
+      "aria-selected": i === sel ? "true" : "false",
+      "aria-label": day.label,
+    }, [
+      h("span", { class: "dow", text: day.short }),
+      h("span", { class: "num", text: String(day.date) }),
+      h("span", { class: "tag", text: day.tag }),
+      h("span", { class: "dot" }),
+    ]);
+  }));
+}
+
+function playButton(attrs) {
+  const btn = h("button", { type: "button", class: "play", ...attrs });
+  btn.innerHTML = '<svg viewBox="0 0 22 16" width="22" height="16" aria-hidden="true"><path d="M8.4 4.1v7.8L15.4 8 8.4 4.1z" fill="#fff"/></svg>';
+  return btn;
+}
+
+function heroKids(day) {
+  const todayish = state.sel === state.view.today && state.view.mode !== "before" && state.view.mode !== "unknown";
+  return [
+    h("div", { class: "hero-top" }, [
+      h("p", {
+        class: todayish ? "eyebrow is-today" : "eyebrow",
+        text: eyebrow(day, state.sel, state.view, state.data.weekLabel),
+      }),
+      h("p", { class: "time", text: day.time }),
+    ]),
+    h("div", { class: "hero-title-row" }, [
+      h("h1", { class: "hero-title", text: day.name }),
+      playButton({ "data-play": "day", "aria-label": `Play ${day.name}` }),
+    ]),
+    complex() ? h("p", { class: "hero-sub", text: day.sub }) : null,
+    h("p", { class: "hero-cap", text: day.cap }),
+  ];
+}
+
+function dayBlocks(day) {
+  const blocks = visibleBlocks(day, complex(), state.data);
+  return blocks.map((block, bi) => {
+    const note = complex() ? (block.note || "") : null;
+    return h("section", { class: "block" }, [
+      h("div", { class: "block-head" }, [
+        h("div", { class: "title-with-play" }, [
+          h("h2", { text: block.heading }),
+          playButton({ "data-play": String(bi), "aria-label": `Play ${block.heading}` }),
+        ]),
+      ]),
+      note != null ? h("p", { class: "block-note", text: note }) : null,
+      h("div", { class: "group" }, (block.items || []).map((item, ii) => exerciseRow(item, `${state.sel}-${bi}-${ii}`, false))),
+    ]);
+  });
+}
+
+function exerciseRow(item, key, withTarget) {
+  const view = rowView(item, withTarget);
+  const copy = explain(item, withTarget);
+  const open = state.open.has(key);
+  const tappable = Boolean(copy.body || copy.safety);
+  const main = h("button", {
+    type: "button",
+    class: "row-main",
+    "data-row": tappable ? key : null,
+    "aria-expanded": tappable ? (open ? "true" : "false") : null,
+  }, [
+    h("span", { class: "name", text: view.name }),
+    h("span", { class: "dose" }, [
+      h("span", { class: "dose-main", text: view.doseMain }),
+      h("span", { class: "dose-sub", text: view.sub || "" }),
+    ]),
+  ]);
+  const more = h("div", { class: "row-more" }, [
+    h("div", { class: "row-more-inner" }, [
+      h("div", { class: "explain", "data-row": tappable ? key : null }, [
+        copy.body ? h("p", { text: copy.body }) : null,
+        copy.safety ? h("p", { class: "safety", text: copy.safety }) : null,
+      ].filter(Boolean).length ? [
+        copy.body ? h("p", { style: "margin:0", text: copy.body }) : null,
+        copy.safety ? h("p", { class: "safety", text: copy.safety }) : null,
+      ] : [h("p", { text: "" })]),
+    ]),
+  ]);
+  // Rebuild explain cleanly. The nested attempt above is messy if both exist.
+  more.querySelector(".row-more-inner").replaceChildren(
+    h("div", { class: "explain" }, [
+      copy.body ? h("p", { text: copy.body }) : null,
+      copy.safety ? h("p", { class: "safety", text: copy.safety }) : null,
+    ]),
+  );
+  return h("div", { class: open ? "row is-open" : "row" }, [main, more]);
+}
+
+function extra() {
+  const data = state.data;
+  return h("div", { class: "refs", id: "extra" }, [
+    section("rules", "Runs, walks and pain rules", h("div", { class: "group" }, data.rules.map(ruleRow))),
+    section("warm", "Warm-ups", warmBody()),
+    section("lift", "Strength doses", liftBody()),
+    section("progress", "Progression", h("div", { class: "group" }, data.progression.map(ruleRow))),
+    section("week", "The week", h("div", { class: "group" }, data.weekTable.rows.map(tableRow))),
+    h("p", { class: "footnote", text: data.footnote }),
+  ]);
+}
+
+function section(id, title, body) {
+  const open = state.sections.has(id);
+  return h("section", { class: open ? "section is-open" : "section", "data-section-wrap": id }, [
+    h("button", {
+      type: "button",
+      class: "section-head",
+      "data-section": id,
+      "aria-expanded": open ? "true" : "false",
+    }, [
+      h("h2", { text: title }),
+      h("span", { class: "disclosure", text: open ? "Hide" : "Show" }),
+    ]),
+    h("div", { class: "section-body" }, [
+      h("div", { class: "section-body-inner" }, [body]),
+    ]),
+  ]);
+}
+
+function ruleRow(item) {
+  return h("div", { class: "rule" }, [
+    h("p", { class: "lead", text: item.lead }),
+    h("h3", { text: item.title }),
+    h("p", { text: item.detail }),
+    item.status ? h("span", { class: item.tone ? `pill ${item.tone}` : "pill", text: item.status }) : null,
+  ]);
+}
+
+function tableRow(cols) {
+  return h("div", { class: "table-row" }, [
+    h("p", { class: "lead", text: cols[0] }),
+    h("div", { class: "t-title", text: cols[1] }),
+    h("div", { class: "t-sub", text: cols[2] }),
+  ]);
+}
+
+function warmBody() {
+  return h("div", {}, [
+    h("div", { class: "segment", role: "group", "aria-label": "Warm-up" }, [
+      h("button", { type: "button", "data-warm": "Hip + foot", "aria-pressed": state.warm === "Hip + foot" ? "true" : "false", text: "Hip + foot" }),
+      h("button", { type: "button", "data-warm": "Run prep", "aria-pressed": state.warm === "Run prep" ? "true" : "false", text: "Run prep" }),
+    ]),
+    h("div", { class: "group", id: "warm-list" }, warmItems()),
+  ]);
+}
+
+function warmItems() {
+  const block = state.warm === "Hip + foot" ? state.data.shared.mini : state.data.shared.runPrep;
+  return block.items.map((item, i) => exerciseRow(item, `warm-${state.warm}-${i}`, false));
+}
+
+function liftBody() {
+  return h("div", {}, [
+    h("div", { class: "segment", role: "group", "aria-label": "Strength" }, [
+      h("button", { type: "button", "data-lift": "Strength A", "aria-pressed": state.lift === "Strength A" ? "true" : "false", text: "Strength A" }),
+      h("button", { type: "button", "data-lift": "Strength B", "aria-pressed": state.lift === "Strength B" ? "true" : "false", text: "Strength B" }),
+    ]),
+    h("div", { class: "group", id: "lift-list" }, liftItems()),
+  ]);
+}
+
+function liftItems() {
+  const block = state.lift === "Strength A" ? state.data.shared.strengthA : state.data.shared.strengthB;
+  return block.items.map((item, i) => exerciseRow(item, `lift-${state.lift}-${i}`, true));
+}
+
+function paintSelection(index) {
+  document.querySelectorAll(".week button").forEach((btn, i) => {
+    const on = i === index;
+    btn.classList.toggle("is-selected", on);
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+  });
+}
+
+function paintHero() {
+  const day = state.data.days[state.sel];
+  const todayish = state.sel === state.view.today && state.view.mode !== "before" && state.view.mode !== "unknown";
+  const eye = document.querySelector(".eyebrow");
+  eye.textContent = eyebrow(day, state.sel, state.view, state.data.weekLabel);
+  eye.classList.toggle("is-today", todayish);
+  document.querySelector(".time").textContent = day.time;
+  document.querySelector(".hero-title").textContent = day.name;
+  const sub = document.querySelector(".hero-sub");
+  if (sub) sub.textContent = day.sub;
+  document.querySelector(".hero-cap").textContent = day.cap;
+  document.querySelector("[data-play='day']").setAttribute("aria-label", `Play ${day.name}`);
+}
+
+function paintDay() {
+  const panel = document.getElementById("day-panel");
+  panel.replaceChildren(...dayBlocks(state.data.days[state.sel]));
+}
+
+function selectDay(index) {
+  if (pendingDay == null && index === state.sel) return;
+  pendingDay = index;
+  paintSelection(index);
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const copy = document.querySelector(".hero-copy");
+  const panel = document.getElementById("day-panel");
+  if (reduce) {
+    commitDay();
+    return;
+  }
+  if (fading) return;
+  fading = true;
+  copy.classList.add("is-fading");
+  panel.classList.add("is-fading");
+  const token = ++fadeToken;
+  window.setTimeout(() => {
+    if (token !== fadeToken) return;
+    commitDay();
+    fading = false;
+    requestAnimationFrame(() => {
+      copy.classList.remove("is-fading");
+      panel.classList.remove("is-fading");
+    });
+  }, 120);
+}
+
+function commitDay() {
+  const next = pendingDay;
+  pendingDay = null;
+  if (next == null || next === state.sel) return;
+  state.sel = next;
+  state.open.clear();
+  paintHero();
+  paintDay();
+}
+
+function setMode(mode) {
+  if (mode !== "Simple" && mode !== "Complex") return;
+  if (mode === state.mode) return;
+  fadeToken += 1;
+  fading = false;
+  pendingDay = null;
+  state.mode = mode;
+  saveMode(localStorage, mode);
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+}
+
+function toggleRow(key) {
+  if (!key) return;
+  if (state.open.has(key)) state.open.delete(key);
+  else state.open.add(key);
+  const open = state.open.has(key);
+  document.querySelectorAll(`[data-row="${CSS.escape(key)}"]`).forEach((node) => {
+    const row = node.closest(".row");
+    if (!row) return;
+    row.classList.toggle("is-open", open);
+    const btn = row.querySelector(".row-main");
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+}
+
+function toggleSection(id) {
+  if (state.sections.has(id)) state.sections.delete(id);
+  else state.sections.add(id);
+  const open = state.sections.has(id);
+  const wrap = document.querySelector(`[data-section-wrap="${id}"]`);
+  if (!wrap) return;
+  wrap.classList.toggle("is-open", open);
+  const head = wrap.querySelector(".section-head");
+  head.setAttribute("aria-expanded", open ? "true" : "false");
+  head.querySelector(".disclosure").textContent = open ? "Hide" : "Show";
+}
+
+function paintWarm() {
+  document.querySelectorAll("[data-warm]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", btn.dataset.warm === state.warm ? "true" : "false");
+  });
+  const list = document.getElementById("warm-list");
+  if (list) list.replaceChildren(...warmItems());
+}
+
+function paintLift() {
+  document.querySelectorAll("[data-lift]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", btn.dataset.lift === state.lift ? "true" : "false");
+  });
+  const list = document.getElementById("lift-list");
+  if (list) list.replaceChildren(...liftItems());
+}
+
+app.addEventListener("click", (event) => {
+  const mode = event.target.closest("[data-mode]");
+  if (mode) { setMode(mode.dataset.mode); return; }
+  const day = event.target.closest("[data-day]");
+  if (day) { selectDay(Number(day.dataset.day)); return; }
+  const play = event.target.closest("[data-play]");
+  if (play) { startPlay(play.dataset.play); return; }
+  const section = event.target.closest("[data-section]");
+  if (section && event.target.closest(".section-head")) { toggleSection(section.dataset.section); return; }
+  const warm = event.target.closest("[data-warm]");
+  if (warm) { state.warm = warm.dataset.warm; paintWarm(); return; }
+  const lift = event.target.closest("[data-lift]");
+  if (lift) { state.lift = lift.dataset.lift; paintLift(); return; }
+  const row = event.target.closest("[data-row]");
+  if (row) toggleRow(row.dataset.row);
+});
+
+function renderError(message) {
+  app.replaceChildren(
+    h("h1", { class: "hero-title", text: "Workout" }),
+    h("div", { class: "message" }, [
+      h("p", { text: message || "Couldn’t load this week." }),
+      h("button", { type: "button", text: "Try again", onclick: null }),
+    ]),
+  );
+  app.querySelector("button").addEventListener("click", () => boot());
+}
+
+async function boot() {
+  try {
+    const res = await fetch("./data/week.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("bad status");
+    state.data = await res.json();
+  } catch {
+    renderError("Couldn’t load this week. Check the connection and try again.");
+    return;
+  }
+  state.view = selectIndex(isoInTimeZone(new Date()), state.data);
+  state.sel = state.view.sel;
+  state.mode = loadMode(localStorage);
+  render();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+
+/* Guided player. The first speak() runs inside the tap, which iOS requires. */
+
+function primeAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (AC) {
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (!keeper) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.0005;
+      osc.frequency.value = 196;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      keeper = osc;
+    }
+  }
+  window.speechSynthesis?.getVoices();
+}
+
+function beep(kind) {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const tone = (freq, delay, dur, volume) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now + delay);
+    gain.gain.setValueAtTime(0.0001, now + delay);
+    gain.gain.exponentialRampToValueAtTime(volume, now + delay + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now + delay);
+    osc.stop(now + delay + dur + 0.02);
+  };
+  if (kind === "go") {
+    tone(740, 0, 0.08, 0.08);
+    tone(1180, 0.09, 0.11, 0.09);
+  } else if (kind === "tick") tone(880, 0, 0.05, 0.05);
+  else if (kind === "done") {
+    tone(660, 0, 0.07, 0.07);
+    tone(990, 0.08, 0.12, 0.07);
+  } else tone(520, 0, 0.07, 0.04);
+}
+
+async function lockScreen() {
+  if (!navigator.wakeLock || !session) return;
+  try { session.wake = await navigator.wakeLock.request("screen"); } catch { /* ignore */ }
+}
+
+function releaseScreen() {
+  const lock = session?.wake;
+  if (lock) lock.release().catch(() => {});
+}
+
+function hush() {
+  speakGen += 1;
+  if (session) {
+    clearTimeout(session.poll);
+    clearTimeout(session.lag);
+    cancelAnimationFrame(session.raf);
+  }
+  window.speechSynthesis?.cancel();
+}
+
+function speak(text, ondone) {
+  const synth = window.speechSynthesis;
+  const my = ++speakGen;
+  if (!synth || !text) {
+    ondone();
+    return;
+  }
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "en-US";
+  utter.rate = 0.97;
+  const voices = synth.getVoices();
+  const voice = voices.find((v) => v.lang === "en-US" && /samantha|aaron|nicky/i.test(v.name))
+    || voices.find((v) => v.lang?.startsWith("en") && v.localService)
+    || voices.find((v) => v.lang?.startsWith("en"));
+  if (voice) utter.voice = voice;
+  let finished = false;
+  let saw = false;
+  const started = performance.now();
+  const est = Math.min(12000, 700 + text.split(/\s+/).length * 380);
+  const finish = () => {
+    if (finished || my !== speakGen) return;
+    finished = true;
+    ondone();
+  };
+  utter.onend = () => {
+    if (synth.speaking || synth.pending) return;
+    finish();
+  };
+  utter.onerror = finish;
+  synth.speak(utter);
+  const poll = () => {
+    if (finished || my !== speakGen) return;
+    const elapsed = performance.now() - started;
+    const speaking = synth.speaking || synth.pending;
+    if (speaking) saw = true;
+    if (saw && !speaking && elapsed > 280) { finish(); return; }
+    if (!saw && elapsed > est) { finish(); return; }
+    if (elapsed > est + 2000) { finish(); return; }
+    session.poll = setTimeout(poll, 160);
+  };
+  session.poll = setTimeout(poll, 200);
+}
+
+function startPlay(which) {
+  const blocks = visibleBlocks(state.data.days[state.sel], complex(), state.data);
+  const chosen = which === "day" ? blocks : [blocks[Number(which)]].filter(Boolean);
+  if (!chosen.length) return;
+  const steps = buildSteps(chosen, state.data);
+  primeAudio();
+  session = {
+    steps,
+    index: 0,
+    paused: false,
+    phase: "speak",
+    left: 0,
+    deadline: 0,
+    shown: null,
+    raf: 0,
+    poll: 0,
+    lag: 0,
+    wake: null,
+    heart: setInterval(() => {
+      if (session && window.speechSynthesis?.speaking) window.speechSynthesis.resume();
+    }, 8000),
+  };
+  document.body.classList.add("is-playing");
+  playerEl.hidden = false;
+  lockScreen();
+  paintPlayer();
+  speak(steps[0].speech, afterSpeech);
+}
+
+function current() {
+  return session.steps[session.index];
+}
+
+function afterSpeech() {
+  if (!session || session.paused) return;
+  const step = current();
+  if (typeof step.seconds === "number") startCount(step.seconds);
+  else if (step.type !== "done") session.lag = setTimeout(() => advance(), 450);
+}
+
+function startCount(seconds) {
+  session.phase = "count";
+  session.left = seconds;
+  session.deadline = performance.now() + seconds * 1000;
+  session.shown = null;
+  beep(current().type === "work" ? "go" : "soft");
+  paintPlayer();
+  tick();
+}
+
+function tick() {
+  if (!session || session.paused || session.phase !== "count") return;
+  const left = Math.max(0, (session.deadline - performance.now()) / 1000);
+  const shown = Math.ceil(left);
+  if (shown !== session.shown) {
+    session.shown = shown;
+    paintClock(shown);
+    const step = current();
+    if (step.type !== "work" && shown > 0 && shown <= 3 && step.seconds >= 8) beep("tick");
+  }
+  if (left <= 0) {
+    if (current().type === "work" && current().seconds >= 60) beep("done");
+    advance();
+    return;
+  }
+  session.raf = requestAnimationFrame(tick);
+}
+
+function paintClock(shown) {
+  const clock = playerEl.querySelector(".clock");
+  if (!clock) return;
+  clock.textContent = formatClock(shown);
+  clock.classList.toggle("is-late", shown <= 3 && current().seconds >= 8);
+}
+
+function paintPlayer() {
+  const step = current();
+  playerEl.querySelector(".p-block").textContent = step.block || "";
+  playerEl.querySelector(".p-eye").textContent = step.eyebrow || "";
+  playerEl.querySelector(".p-title").textContent = step.title || "";
+  const dose = [step.dose, step.detail].filter(Boolean).join(" · ");
+  playerEl.querySelector(".p-dose").textContent = dose;
+  const stage = playerEl.querySelector(".p-stage");
+  const counting = session.phase === "count" && typeof step.seconds === "number";
+  stage.replaceChildren();
+  if (counting) {
+    const clock = h("p", { class: "clock", text: formatClock(session.shown ?? step.seconds) });
+    stage.append(clock);
+  } else {
+    stage.append(h("p", { class: "p-read" }, [
+      document.createTextNode(step.body || step.title || ""),
+      step.safety ? h("span", { class: "safety", text: step.safety }) : null,
+    ]));
+  }
+  playerEl.querySelector(".p-cap").textContent = counting ? (step.caption || "") : "";
+  const next = step.next && step.type !== "done" ? `Next · ${step.next}` : "";
+  playerEl.querySelector(".p-next").textContent = next;
+  playerEl.querySelector(".track span").style.width = `${Math.round((step.progress || 0) * 100)}%`;
+  const pauseBtn = playerEl.querySelector("[data-act='pause']");
+  pauseBtn.textContent = session.paused ? "Resume" : "Pause";
+  playerEl.querySelector("[data-act='back']").disabled = session.index === 0;
+  const done = playerEl.querySelector("[data-act='done']");
+  if (step.type === "done") done.textContent = "Close";
+  else if (step.type === "work") done.textContent = "Done";
+  else done.textContent = "Continue";
+}
+
+function go(index) {
+  if (!session) return;
+  hush();
+  session.index = index;
+  session.paused = false;
+  session.phase = "speak";
+  session.shown = null;
+  paintPlayer();
+  speak(current().speech || "", afterSpeech);
+}
+
+function advance() {
+  if (!session) return;
+  if (session.index >= session.steps.length - 1) return;
+  go(session.index + 1);
+}
+
+function pauseToggle() {
+  if (!session) return;
+  if (session.paused) {
+    session.paused = false;
+    if (session.phase === "count") {
+      session.deadline = performance.now() + session.left * 1000;
+      tick();
+    } else speak(current().speech || "", afterSpeech);
+    paintPlayer();
+    return;
+  }
+  session.paused = true;
+  if (session.phase === "count") session.left = Math.max(0, (session.deadline - performance.now()) / 1000);
+  hush();
+  session.paused = true;
+  paintPlayer();
+}
+
+function stopPlayer() {
+  if (!session) {
+    playerEl.hidden = true;
+    document.body.classList.remove("is-playing");
+    return;
+  }
+  clearInterval(session.heart);
+  hush();
+  releaseScreen();
+  session = null;
+  playerEl.hidden = true;
+  document.body.classList.remove("is-playing");
+}
+
+playerEl.addEventListener("click", (event) => {
+  const act = event.target.closest("[data-act]");
+  if (!act || !session) return;
+  const name = act.dataset.act;
+  if (name === "stop") stopPlayer();
+  else if (name === "pause") pauseToggle();
+  else if (name === "skip" || name === "done") {
+    if (current().type === "done") stopPlayer();
+    else {
+      if (name === "done" && current().type === "work") beep("done");
+      advance();
+    }
+  } else if (name === "back") {
+    if (session.index > 0) go(session.index - 1);
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!session) return;
+  if (document.hidden) {
+    if (!session.paused) pauseToggle();
+  } else lockScreen();
+});
+
+window.addEventListener("keydown", (event) => {
+  if (!session) return;
+  if (event.key === "Escape") stopPlayer();
+  else if (event.key === "ArrowRight") advance();
+  else if (event.key === "ArrowLeft" && session.index > 0) go(session.index - 1);
+  else if (event.key === " ") {
+    event.preventDefault();
+    pauseToggle();
+  }
+});
+
+boot();
