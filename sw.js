@@ -1,4 +1,4 @@
-const CACHE = "workout-v4";
+const CACHE = "workout-v5";
 
 const SHELL = [
   "./",

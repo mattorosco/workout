@@ -586,7 +586,7 @@ body:not(.is-complex) .time { visibility: hidden; }
   margin-bottom: calc(12px + env(safe-area-inset-bottom));
   padding: 12px;
   border-radius: 16px;
-  background: #1c1c1e;
+  background: #111;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
 

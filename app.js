@@ -366,7 +366,7 @@ function openPhoto(src, name) {
   const sheet = document.getElementById("photo-sheet");
   const img = sheet.querySelector(".photo-img");
   img.src = src;
-  img.alt = name || "Exercise";
+  img.alt = name ? "Line drawing of " + name : "Line drawing";
   sheet.hidden = false;
 }
 
