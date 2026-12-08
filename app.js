@@ -69,10 +69,13 @@ function render() {
   const data = state.data;
   const day = data.days[state.sel];
   app.replaceChildren(
-    h("div", { class: "segment modes", role: "group", "aria-label": "Detail" }, [
-      modeButton("Simple"),
-      modeButton("Complex"),
-      h("button", { type: "button", "data-tabs": "1", "aria-pressed": "false", text: "Tabs" }),
+    h("div", { class: "mast" }, [
+      h("div", { class: "segment modes", role: "group", "aria-label": "Detail" }, [
+        modeButton("Simple"),
+        modeButton("Complex"),
+        h("button", { type: "button", "data-tabs": "1", "aria-pressed": "false", text: "Tabs" }),
+      ]),
+      chatLink(),
     ]),
     weekStrip(),
     complex() ? h("p", { class: "phase", text: data.meta }) : null,
@@ -80,6 +83,16 @@ function render() {
     h("div", { id: "day-panel" }, dayBlocks(day)),
     extra(),
   );
+}
+
+function chatLink() {
+  const link = h("a", {
+    class: "chat",
+    href: "grokbot://app/v1/agent?id=c831abef-95ef-4063-9fda-fbdac4b69c5d",
+    "aria-label": "Message trainer",
+  });
+  link.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5.2 6.4h13.6a1.6 1.6 0 0 1 1.6 1.6v7.4a1.6 1.6 0 0 1-1.6 1.6H11l-4.4 3.4v-3.4H5.2a1.6 1.6 0 0 1-1.6-1.6V8a1.6 1.6 0 0 1 1.6-1.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  return link;
 }
 
 function modeButton(mode) {
