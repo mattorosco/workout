@@ -286,7 +286,7 @@
         {
           "name": "Run prep routine",
           "dose": "5 min",
-          "cue": "Bridges, calves, leg swings",
+          "cue": "Bridges, straight knee calf raises, hip swings",
           "kind": "expand",
           "expand": "runPrep"
         }
@@ -306,7 +306,7 @@
           "reps": 10,
           "perSide": false,
           "rest": 12,
-          "cue": "Squeeze the glutes, ribs down"
+          "cue": "Heels down, ribs stacked, squeeze the glutes at the top"
         },
         {
           "name": "Single leg calf raises",
@@ -316,7 +316,7 @@
           "perSide": true,
           "rest": 12,
           "secPerRep": 4,
-          "cue": "Full range, 3 sec down"
+          "cue": "Knee straight, rise onto the ball of the foot, lower the heel slowly"
         },
         {
           "name": "Leg swings, front back and side side",
@@ -329,7 +329,7 @@
             "front and back",
             "side to side"
           ],
-          "cue": "Stand tall, swing under control"
+          "cue": "Stand tall, swing from the hip, keep the torso quiet"
         },
         {
           "name": "Brisk walk before jogging",
@@ -338,7 +338,7 @@
           "seconds": 180,
           "perSide": false,
           "rest": 0,
-          "cue": "Short quick steps"
+          "cue": "Short quick steps, land under the hips"
         }
       ]
     },
@@ -352,7 +352,7 @@
         {
           "name": "Single leg glute bridge · 25 lb kettlebell",
           "dose": "2 × 10/side · 25 lb",
-          "cue": "Hips level, weight on the hip",
+          "cue": "Hips level, drive through the heel, pause at the top",
           "sets": 2,
           "reps": 10,
           "perSide": true,
@@ -362,7 +362,7 @@
         {
           "name": "Tibialis raise at a wall",
           "dose": "2 × 20",
-          "cue": "Heels out, toes toward the shins",
+          "cue": "Heels out, lift the toes toward the shins, lower slowly",
           "sets": 2,
           "reps": 20,
           "perSide": false,
@@ -372,7 +372,7 @@
         {
           "name": "Single leg calf raise, straight knee · 35 lb dumbbell",
           "dose": "2 × 12/side · 35 lb",
-          "cue": "Full range, 3 sec down",
+          "cue": "Knee locked, rise onto the ball of the foot, lower below the step",
           "sets": 2,
           "reps": 12,
           "perSide": true,
@@ -391,7 +391,7 @@
         {
           "name": "Serratus punch, lying on your back",
           "dose": "2 × 12 · 25 lb",
-          "cue": "Straight arm, shoulder blade forward",
+          "cue": "Straight arm, punch the shoulder blade forward, ribs quiet",
           "sets": 2,
           "reps": 12,
           "perSide": false,
@@ -401,7 +401,7 @@
         {
           "name": "Push up plus",
           "dose": "2 × 12",
-          "cue": "Push the floor away at the top",
+          "cue": "Arms straight, push the shoulder blades apart at the top",
           "sets": 2,
           "reps": 12,
           "perSide": false,
@@ -411,7 +411,7 @@
         {
           "name": "Suitcase carry · 35 lb dumbbell",
           "dose": "2 × 30 sec/side · 35 lb",
-          "cue": "Stand tall, shoulders level",
+          "cue": "Ribs down, shoulders level, don't lean to the weight",
           "sets": 2,
           "seconds": 30,
           "perSide": true,
@@ -430,7 +430,7 @@
         {
           "name": "Dips",
           "dose": "2 × 8–12 · bodyweight",
-          "cue": "Chest forward, 4 sec down",
+          "cue": "Chest forward, elbows back, lower until the upper arms are level",
           "target": "2 × 12, then add a 25 lb dumbbell between your feet",
           "sets": 2,
           "reps": 8,
@@ -442,7 +442,7 @@
         {
           "name": "Dumbbell floor press · two plate loaded handles",
           "dose": "2 × 8–10 · 50 lb each",
-          "cue": "4 sec down, pause on the floor",
+          "cue": "Wrists over elbows, pause on the floor, press straight up",
           "target": "2 × 10 · 60 lb each",
           "sets": 2,
           "reps": 8,
@@ -454,7 +454,7 @@
         {
           "name": "Overhead press · barbell",
           "dose": "2 × 6–8 · 75 lb",
-          "cue": "Strict press, legs locked",
+          "cue": "Bar on the front of the shoulders, press straight up, legs locked",
           "target": "2 × 8 · 85 lb",
           "sets": 2,
           "reps": 6,
@@ -476,7 +476,7 @@
         {
           "name": "Pull ups",
           "dose": "2 × 6–10 · bodyweight",
-          "cue": "Chin over the bar, 4 sec down",
+          "cue": "Pull the chest toward the bar, lower to a straight arm",
           "target": "2 × 10, then hold a 25 lb dumbbell between your feet",
           "sets": 2,
           "reps": 6,
@@ -488,7 +488,7 @@
         {
           "name": "Bent over row · barbell",
           "dose": "2 × 8–10 · 105 lb",
-          "cue": "Pull to the lower ribs, 3 sec down",
+          "cue": "Flat back, pull the bar to the lower ribs, squeeze the shoulder blades",
           "target": "2 × 10 · 115 lb",
           "sets": 2,
           "reps": 8,
@@ -500,7 +500,7 @@
         {
           "name": "Neck harness · 25 lb",
           "dose": "1 × 15 · 25 lb",
-          "cue": "3 sec each way",
+          "cue": "Chin toward the chest and back, torso stays still",
           "target": "1 × 15 · 35 lb",
           "sets": 1,
           "reps": 15,
@@ -511,7 +511,7 @@
         {
           "name": "Grippers",
           "dose": "2 × 10/hand",
-          "cue": "Full close, slow release",
+          "cue": "Straight wrist, close the gripper fully, open slowly",
           "sets": 2,
           "reps": 10,
           "perSide": true,
@@ -531,7 +531,7 @@
         {
           "name": "Goblet squat · plate loaded handle",
           "dose": "2 × 8–12 · 60 lb",
-          "cue": "4 sec down, knees over the toes",
+          "cue": "Elbows inside knees, chest up, sit between the heels, drive through the midfoot",
           "target": "2 × 12 · 70 lb",
           "sets": 2,
           "reps": 8,
@@ -543,7 +543,7 @@
         {
           "name": "Romanian deadlift · barbell",
           "dose": "2 × 8–10 · 115 lb",
-          "cue": "Hips back, bar close, 4 sec down",
+          "cue": "Soft knees, hips back, bar close to the legs, stand by driving the hips",
           "target": "2 × 10 · 135 lb",
           "sets": 2,
           "reps": 8,
@@ -555,7 +555,7 @@
         {
           "name": "Spanish squat or wall sit",
           "dose": "2 × 45 sec · 25 lb kettlebell",
-          "cue": "Thighs parallel, weight at the chest",
+          "cue": "Back on the wall, thighs parallel, knees over the midfoot",
           "target": "2 × 60 sec · 35 lb",
           "sets": 2,
           "seconds": 45,
@@ -565,7 +565,7 @@
         {
           "name": "Single leg calf raise, straight knee · 35 lb dumbbell",
           "dose": "2 × 12/side · 35 lb",
-          "cue": "Full range, 3 sec down",
+          "cue": "Knee locked, rise onto the ball of the foot, lower below the step",
           "target": "2 × 15/side · 35 lb",
           "sets": 2,
           "reps": 12,
@@ -586,7 +586,7 @@
         {
           "name": "Rear foot elevated split squat · two plate loaded handles",
           "dose": "2 × 8/side · 40 lb each",
-          "cue": "4 sec down through the front foot",
+          "cue": "Torso tall, lower straight down, drive through the front heel",
           "target": "2 × 10/side · 50 lb each",
           "sets": 2,
           "reps": 8,
@@ -598,7 +598,7 @@
         {
           "name": "Single leg RDL · 35 lb dumbbell",
           "dose": "2 × 8/side · 35 lb",
-          "cue": "Weight opposite the standing leg",
+          "cue": "Hips square, hinge on one leg, weight opposite the standing leg",
           "target": "2 × 10/side · 35 lb",
           "sets": 2,
           "reps": 8,
@@ -610,7 +610,7 @@
         {
           "name": "Step downs, 6 in box · 25 lb kettlebell",
           "dose": "2 × 8/side · 25 lb",
-          "cue": "3 sec down, hips level",
+          "cue": "Lower the free heel slowly, hips level, knee tracks the toes",
           "target": "2 × 10/side · 35 lb",
           "sets": 2,
           "reps": 8,
@@ -647,7 +647,7 @@
             {
               "name": "Run",
               "dose": "15–20 min",
-              "cue": "Short steps, land under the hips",
+              "cue": "Short quick steps, land under the hips",
               "sets": 1,
               "seconds": 1200,
               "perSide": false,
@@ -693,6 +693,12 @@
       "cap": "Run cap: 15 min, optional. Walk cap: trails 2.5–3 mi",
       "blocks": [
         {
+          "use": "scap",
+          "heading": "Warm up",
+          "kind": "warmup",
+          "kicker": "About 8 min"
+        },
+        {
           "use": "pull"
         },
         {
@@ -705,7 +711,7 @@
             {
               "name": "Run",
               "dose": "15 min",
-              "cue": "Short steps, land under the hips",
+              "cue": "Short quick steps, land under the hips",
               "sets": 1,
               "seconds": 900,
               "perSide": false,
@@ -727,6 +733,9 @@
       "time": "About 20 min",
       "cap": "Run: none today. Walk cap: trails 2.5–3 mi",
       "blocks": [
+        {
+          "use": "warmup"
+        },
         {
           "use": "scap"
         },
@@ -780,7 +789,7 @@
             {
               "name": "Run",
               "dose": "20–25 min",
-              "cue": "Short steps, land under the hips",
+              "cue": "Short quick steps, land under the hips",
               "sets": 1,
               "seconds": 1500,
               "perSide": false,
@@ -798,7 +807,7 @@
             {
               "name": "Push or pull",
               "dose": "Optional",
-              "cue": "Monday push or Wednesday pull",
+              "cue": "Same setup as that day, full range, same tempo",
               "kind": "cue",
               "speak": "Optional. Repeat Monday's push or Wednesday's pull."
             }
@@ -819,6 +828,9 @@
       "cap": "Run: none today. Walk cap: trails 2.5–3 mi",
       "blocks": [
         {
+          "use": "warmup"
+        },
+        {
           "heading": "Walk",
           "kicker": "Walk",
           "kind": "walk",
@@ -828,7 +840,7 @@
             {
               "name": "Walk",
               "dose": "20–40 min",
-              "cue": "Even pace, flat route",
+              "cue": "Tall posture, even stride, land under the hips",
               "sets": 1,
               "seconds": 2400,
               "perSide": false,

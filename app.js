@@ -172,10 +172,6 @@ function render() {
   const data = state.data;
   const day = data.days[state.sel];
   app.replaceChildren(
-    h("div", { class: "mast" }, [
-      h("button", { type: "button", class: "directory", "data-tabs": "1", text: "Directory" }),
-      h("button", { type: "button", class: "week-btn", "data-week": "1", "aria-label": "This week", text: "This week" }),
-    ]),
     h("div", { class: "sheet" }, [
       weekStrip(),
       h("div", { class: state.heroWarm ? "hero-copy is-warm-open" : "hero-copy", "data-hero": "1" }, heroKids(day)),
@@ -247,11 +243,18 @@ function heroKids(day) {
       ]),
     ]),
     h("p", { class: "hero-sub", text: day.sub }),
-    steps.length ? h("div", { class: "hero-warm" }, [
-      h("p", { class: "hero-cap", text: "Warm up" }),
-      h("p", { class: "hero-walk", text: steps.map((item) => String(item.name || "").split(" · ")[0]).join(", ") }),
+    h("div", { class: "hero-warm" }, [
+      h("button", {
+        type: "button",
+        class: "hero-warm-btn",
+        "data-hero-warm": "1",
+        "aria-expanded": state.heroWarm ? "true" : "false",
+      }, [
+        h("span", { text: "Warm up" }),
+        miniChevron(),
+      ]),
       state.heroWarm ? h("div", { class: "hero-warm-list" }, steps.map((item, i) => exerciseRow(item, `hero-warm-${state.sel}-${i}`, false))) : null,
-    ]) : null,
+    ]),
   ];
 }
 
@@ -326,6 +329,7 @@ function extra() {
     section("warm", "Warm ups", warmBody()),
     section("plan", "Progression", progressBody()),
     section("glossary", "Glossary", glossaryBody()),
+    section("week", "This week", h("div", { class: "group" }, state.data.weekTable.rows.map(tableRow))),
   ]);
 }
 
@@ -496,32 +500,6 @@ function closeSwap() {
   const sheet = document.getElementById("swap-sheet");
   if (sheet) sheet.hidden = true;
   swapTarget = null;
-}
-
-function ensureWeekSheet() {
-  if (document.getElementById("week-sheet")) return;
-  const sheet = h("div", { id: "week-sheet", class: "photo-sheet", hidden: true });
-  const backdrop = h("button", { type: "button", class: "photo-backdrop", "data-week-close": "1", "aria-label": "Close the week" });
-  const card = h("div", { class: "photo-card week-card", role: "dialog", "aria-modal": "true", "aria-label": "This week" }, [
-    h("button", { type: "button", class: "photo-close", "data-week-close": "1", text: "Close" }),
-    h("h2", { class: "sheet-title", text: "This week" }),
-    h("div", { class: "group" }, state.data.weekTable.rows.map(tableRow)),
-  ]);
-  sheet.append(backdrop, card);
-  sheet.addEventListener("click", (event) => {
-    if (event.target.closest("[data-week-close]")) closeWeek();
-  });
-  document.body.append(sheet);
-}
-
-function openWeek() {
-  ensureWeekSheet();
-  document.getElementById("week-sheet").hidden = false;
-}
-
-function closeWeek() {
-  const sheet = document.getElementById("week-sheet");
-  if (sheet) sheet.hidden = true;
 }
 
 function section(id, title, body) {
@@ -710,7 +688,6 @@ function toggleSub(id) {
 
 app.addEventListener("click", (event) => {
   if (event.target.closest("[data-photo], [data-photo-close], [data-swap]")) return;
-  if (event.target.closest("[data-week]")) { openWeek(); return; }
   const swiped = event.target.closest(".row");
   if (swiped && swiped.dataset.swiped === "1") {
     swiped.dataset.swiped = "";
@@ -730,8 +707,7 @@ app.addEventListener("click", (event) => {
   if (section && event.target.closest(".section-head")) { toggleSection(section.dataset.section); return; }
   const sub = event.target.closest("[data-sub]");
   if (sub && event.target.closest(".sub-head")) { toggleSub(sub.dataset.sub); return; }
-  const hero = event.target.closest("[data-hero]");
-  if (hero && !event.target.closest(".play, .hero-warm-list, [data-row], .pic, .swap")) {
+  if (event.target.closest("[data-hero-warm]")) {
     state.heroWarm = !state.heroWarm;
     paintHero();
     return;
