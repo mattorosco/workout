@@ -1,4 +1,4 @@
-const CACHE = "workout-v13";
+const CACHE = "workout-v14";
 
 const SHELL = [
   "./",
@@ -22,7 +22,7 @@ self.addEventListener("install", (event) => {
       const manifestURL = "./images/exercises/manifest.json";
       const response = await fetch(manifestURL);
       const map = await response.json();
-      const files = [...new Set(Object.values(map))];
+      const files = [...new Set(Object.values(map))].filter((name) => !String(name).endsWith(".gif"));
       await cache.addAll([manifestURL, ...files.map((name) => "./images/exercises/" + name)]);
     }).then(() => self.skipWaiting())
   );

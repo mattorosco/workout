@@ -30,6 +30,7 @@ const state = {
   marks: {},
   swaps: {},
   images: {},
+  gifs: {},
 };
 
 let fadeToken = 0;
@@ -285,7 +286,7 @@ function exerciseRow(item, key, withTarget, swapMeta) {
   const copy = explain(item);
   const open = state.open.has(key);
   const tappable = Boolean(copy.body || copy.bullets.length);
-  const photo = state.images?.[view.name] || state.images?.[item.name];
+  const photo = mediaFor(view.name) || mediaFor(item.name);
   const explainBody = h("div", { class: "explain" }, [
     copy.bullets.length
       ? h("ul", {}, copy.bullets.map((line) => h("li", { text: line })))
@@ -339,11 +340,40 @@ function glossaryBody() {
   ));
 }
 
-function photoButton(name, file) {
+function lookupNames(name) {
+  const base = String(name || "").split(" · ")[0].trim();
+  const names = [];
+  const add = (value) => {
+    const key = String(value || "").split(" · ")[0].trim();
+    if (key && !names.includes(key)) names.push(key);
+  };
+  add(base);
+  add(state.data?.aliases?.[base]);
+  for (const [from, to] of Object.entries(state.data?.aliases || {})) {
+    if (to === base) add(from);
+  }
+  return names;
+}
+
+function mediaFor(name) {
+  const names = lookupNames(name);
+  for (const key of names) {
+    const file = state.gifs?.[key];
+    if (file && file.endsWith(".gif")) return { src: "./images/exercises/gifs/" + file, gif: true };
+  }
+  for (const key of names) {
+    const file = state.images?.[key];
+    if (file) return { src: "./images/exercises/" + file, gif: false };
+  }
+  return null;
+}
+
+function photoButton(name, media) {
   const btn = h("button", {
     type: "button",
     class: "pic",
-    "data-photo": "./images/exercises/" + file,
+    "data-photo": media.src,
+    "data-photo-gif": media.gif ? "1" : null,
     "data-photo-name": name,
     "aria-label": "Form picture for " + name,
   });
@@ -352,7 +382,7 @@ function photoButton(name, file) {
   btn.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    openPhoto(btn.dataset.photo, btn.dataset.photoName);
+    openPhoto(btn.dataset.photo, btn.dataset.photoName, btn.dataset.photoGif === "1");
   });
   return btn;
 }
@@ -372,12 +402,14 @@ function ensurePhotoSheet() {
   document.body.append(sheet);
 }
 
-function openPhoto(src, name) {
+function openPhoto(src, name, gif) {
   ensurePhotoSheet();
   const sheet = document.getElementById("photo-sheet");
   const img = sheet.querySelector(".photo-img");
-  img.src = src;
+  img.removeAttribute("src");
+  img.classList.toggle("is-gif", Boolean(gif));
   img.alt = name || "Exercise";
+  img.src = src;
   sheet.hidden = false;
 }
 
@@ -387,6 +419,7 @@ function closePhoto() {
   sheet.hidden = true;
   const img = sheet.querySelector(".photo-img");
   img.removeAttribute("src");
+  img.classList.remove("is-gif");
 }
 
 function loadSwaps() {
@@ -754,6 +787,12 @@ async function boot() {
       state.images = pics.ok ? await pics.json() : {};
     } catch {
       state.images = {};
+    }
+    try {
+      const gifs = await fetch("./images/exercises/gifs/manifest.json", { cache: "no-store" });
+      state.gifs = gifs.ok ? await gifs.json() : {};
+    } catch {
+      state.gifs = {};
     }
   } catch {
     renderError("Couldn’t load this week. Check the connection and try again.");
