@@ -42,7 +42,7 @@ test("dose parser and row display keep the prescription scannable", () => {
   assert.deepEqual(parseDose("2 × 10"), { sets: 2, reps: 10 });
   assert.equal(parseDose("3 × 35 sec").seconds, 35);
   assert.equal(parseDose("15–20 min").seconds, 1200);
-  assert.equal(parseDose("2 × 8 / side · bodyweight").perSide, true);
+  assert.equal(parseDose("2 × 8/side · bodyweight").perSide, true);
   const row = presentRow({ name: "Goblet squat · 25 lb kettlebell", dose: "2 × 10" });
   assert.equal(row.name, "Goblet squat");
   assert.equal(row.doseMain, "2 × 10");
@@ -53,8 +53,8 @@ test("dose parser and row display keep the prescription scannable", () => {
 });
 
 test("info lookup uses aliases and ignores the load after the dot", () => {
-  assert.ok(infoFor("Single-leg calf raises", data));
-  assert.deepEqual(infoFor("Single-leg calf raises", data).bullets, infoFor("Single-leg calf raise, straight knee", data).bullets);
+  assert.ok(infoFor("Single leg calf raises", data));
+  assert.deepEqual(infoFor("Single leg calf raises", data).bullets, infoFor("Single leg calf raise, straight knee", data).bullets);
   assert.ok(infoFor("Goblet squat · plate-loaded handle", data));
   assert.equal(infoFor("Push or pull", data), null);
 });
@@ -71,7 +71,7 @@ test("how-to text is short bullets", () => {
 
 test("simple mode hides complex-only blocks and keeps Monday's session", () => {
   const simple = visibleBlocks(data.days[0], false, data);
-  assert.deepEqual(simple.map((b) => b.heading), ["Warm-up", "Run", "Push"]);
+  assert.deepEqual(simple.map((b) => b.heading), ["Warm up", "Run", "Push"]);
   const complex = visibleBlocks(data.days[0], true, data);
   assert.equal(complex.some((b) => b.heading === "After"), false);
   assert.equal(data.days[0].cap.includes("15–20 min"), true);
@@ -96,7 +96,7 @@ test("guided speech matches the set call and times reps at about 3 seconds", () 
 test("per-side work speaks left and right and strength rests between sides", () => {
   const day = visibleBlocks(data.days[4], false, data);
   const steps = buildSteps(day, data);
-  const presses = steps.filter((s) => s.type === "work" && s.title === "Rear-foot-elevated split squat");
+  const presses = steps.filter((s) => s.type === "work" && s.title === "Rear foot elevated split squat");
   assert.equal(presses.length, 4);
   assert.match(presses[0].speech, /left side/);
   assert.match(presses[1].speech, /right side/);
@@ -157,7 +157,7 @@ test("a matching swipe clears a like or dislike", () => {
 
 test("play is only on follow-along blocks and day play skips runs and walks", () => {
   const monday = visibleBlocks(data.days[0], false, data);
-  assert.deepEqual(monday.filter((b) => isPlayableBlock(b, data)).map((b) => b.heading), ["Warm-up", "Push"]);
+  assert.deepEqual(monday.filter((b) => isPlayableBlock(b, data)).map((b) => b.heading), ["Warm up", "Push"]);
   assert.equal(isPlayableBlock(monday.find((b) => b.heading === "Run"), data), false);
   const sunday = visibleBlocks(data.days[6], false, data);
   assert.equal(isPlayableBlock(sunday.find((b) => b.heading === "Walk"), data), false);
@@ -178,7 +178,7 @@ test("run prep expands inside the warm-up when playing", () => {
   const day = visibleBlocks(data.days[0], false, data);
   const steps = buildSteps([day[0]], data);
   const titles = steps.filter((s) => s.type === "intro").map((s) => s.title);
-  assert.deepEqual(titles.slice(0, 3), ["Glute bridges", "Single-leg calf raises", "Leg swings, front-back and side-side"]);
+  assert.deepEqual(titles.slice(0, 3), ["Glute bridges", "Single leg calf raises", "Leg swings, front back and side side"]);
   assert.equal(steps.some((s) => s.title === "Run prep routine" && s.type === "work"), false);
 });
 
@@ -188,11 +188,11 @@ test("glossary lists every exercise once, grouped by type", () => {
   assert.equal(new Set(names).size, names.length);
   const find = (name) => groups.find((group) => group.items.some((item) => item.name === name))?.heading;
   assert.equal(find("Dips"), "Push");
-  assert.equal(find("Bent-over row"), "Pull");
+  assert.equal(find("Bent over row"), "Pull");
   assert.equal(find("Goblet squat"), "Legs");
-  assert.equal(find("Single-leg calf raise, straight knee"), "Legs");
+  assert.equal(find("Single leg calf raise, straight knee"), "Legs");
   assert.equal(find("Tibialis raise at a wall"), "Hips and feet");
-  assert.equal(find("Push-up plus"), "Serratus/shoulder");
+  assert.equal(find("Push up plus"), "Serratus/shoulder");
   assert.equal(find("Suitcase carry"), "Core/carry");
   assert.equal(find("Run"), "Conditioning");
   assert.equal(find("Walk"), "Conditioning");
@@ -201,8 +201,8 @@ test("glossary lists every exercise once, grouped by type", () => {
 
 test("a swap replaces that step and keeps the glossary dose", () => {
   const block = data.shared.push;
-  const next = withSwaps(block, { 0: { name: "Pull-ups", dose: "2 × 6–10 · bodyweight", sets: 2, reps: 6, kind: "work" } });
-  assert.equal(next.items[0].name, "Pull-ups");
+  const next = withSwaps(block, { 0: { name: "Pull ups", dose: "2 × 6–10 · bodyweight", sets: 2, reps: 6, kind: "work" } });
+  assert.equal(next.items[0].name, "Pull ups");
   assert.equal(next.items[1].name, block.items[1].name);
   assert.equal(block.items[0].name, "Dips");
 });

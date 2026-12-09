@@ -24,7 +24,8 @@ const state = {
   sel: 0,
   open: new Set(),
   sections: new Set(),
-  lift: "Strength A",
+  heroWarm: false,
+  sub: null,
   marks: {},
   swaps: {},
   images: {},
@@ -92,7 +93,7 @@ function thumb(direction) {
 
 function paintMark(row, value) {
   row.querySelector(".mark")?.remove();
-  if (value === "up" || value === "down") row.append(thumb(value));
+  if (value === "up" || value === "down") (row.querySelector(".row-line") || row).append(thumb(value));
 }
 
 function setMark(name, direction) {
@@ -176,9 +177,8 @@ function render() {
       h("button", { type: "button", class: "week-btn", "data-week": "1", "aria-label": "This week", text: "This week" }),
     ]),
     h("div", { class: "sheet" }, [
-      h("p", { class: "phase", text: data.meta }),
       weekStrip(),
-      h("div", { class: "hero-copy" }, heroKids(day)),
+      h("div", { class: state.heroWarm ? "hero-copy is-warm-open" : "hero-copy", "data-hero": "1" }, heroKids(day)),
       h("div", { id: "day-panel" }, dayBlocks(day)),
       extra(),
     ]),
@@ -222,20 +222,20 @@ function playButton(attrs) {
   return btn;
 }
 
-function capParts(cap) {
-  const text = String(cap || "");
-  const mark = "Walk cap:";
-  const idx = text.indexOf(mark);
-  if (idx < 0) return { main: text, walk: "" };
-  return {
-    main: text.slice(0, idx).replace(/[.\s]+$/, ""),
-    walk: text.slice(idx).trim(),
-  };
+function warmItemsFor(day) {
+  const found = blocksFor(day).find(({ block }) => block.kind === "warmup");
+  if (!found) return [];
+  const items = [];
+  for (const item of found.block.items || []) {
+    if (item.kind === "expand" && state.data.shared?.[item.expand]) items.push(...state.data.shared[item.expand].items);
+    else if (item.kind !== "expand") items.push(item);
+  }
+  return items;
 }
 
 function heroKids(day) {
   const blocks = blocksFor(day).map((entry) => entry.block);
-  const cap = capParts(day.cap);
+  const steps = warmItemsFor(day);
   return [
     h("div", { class: "hero-title-row" }, [
       h("h1", { class: "hero-title", text: day.name }),
@@ -247,15 +247,16 @@ function heroKids(day) {
       ]),
     ]),
     h("p", { class: "hero-sub", text: day.sub }),
-    h("div", { class: "hero-cap-wrap" }, [
-      h("p", { class: "hero-cap", text: cap.main }),
-      cap.walk ? h("p", { class: "hero-walk", text: cap.walk }) : null,
-    ]),
+    steps.length ? h("div", { class: "hero-warm" }, [
+      h("p", { class: "hero-cap", text: "Warm up" }),
+      h("p", { class: "hero-walk", text: steps.map((item) => String(item.name || "").split(" · ")[0]).join(", ") }),
+      state.heroWarm ? h("div", { class: "hero-warm-list" }, steps.map((item, i) => exerciseRow(item, `hero-warm-${state.sel}-${i}`, false))) : null,
+    ]) : null,
   ];
 }
 
 function dayBlocks(day) {
-  const entries = blocksFor(day);
+  const entries = blocksFor(day).filter(({ block }) => block.kind !== "warmup");
   return entries.map(({ index, block }, bi) => {
     const eye = `Block ${bi + 1} of ${entries.length}${block.kicker ? " · " + block.kicker : ""}`;
     return h("section", { class: "block" }, [
@@ -264,12 +265,12 @@ function dayBlocks(day) {
         h("div", { class: "title-with-play" }, [
           h("h2", { text: block.heading }),
           isPlayableBlock(block, state.data)
-            ? playButton({ "data-play": String(bi), "aria-label": `Play ${block.heading}` })
+            ? playButton({ "data-play": String(index), "aria-label": `Play ${block.heading}` })
             : null,
         ]),
       ]),
       block.note ? h("p", { class: "block-note", text: block.note }) : null,
-      h("div", { class: "group" }, (block.items || []).map((item, ii) => exerciseRow(item, `${state.sel}-${bi}-${ii}`, false, { iso: day.iso, block: index, item: ii }))),
+      h("div", { class: "group" }, (block.items || []).map((item, ii) => exerciseRow(item, `${state.sel}-${index}-${ii}`, false, { iso: day.iso, block: index, item: ii }))),
     ]);
   });
 }
@@ -290,28 +291,30 @@ function exerciseRow(item, key, withTarget, swapMeta) {
     "data-name": view.name,
   }, [
     h("div", { class: "row-body" }, [
-      h("button", {
-        type: "button",
-        class: "row-main",
-        "data-row": tappable ? key : null,
-        "aria-expanded": tappable ? (open ? "true" : "false") : null,
-      }, [
-        h("span", { class: "name-col" }, [
-          h("span", { class: "name", text: view.name }),
-          ...(withTarget && item.target ? [h("span", { class: "cue", text: "Target: " + item.target })] : []),
-          ...(item.cue ? [h("span", { class: "cue", text: item.cue })] : []),
+      h("div", { class: "row-line" }, [
+        h("button", {
+          type: "button",
+          class: "row-main",
+          "data-row": tappable ? key : null,
+          "aria-expanded": tappable ? (open ? "true" : "false") : null,
+        }, [
+          h("span", { class: "name-col" }, [
+            h("span", { class: "name", text: view.name }),
+            ...(withTarget && item.target ? [h("span", { class: "cue", text: "Target: " + item.target })] : []),
+            ...(item.cue ? [h("span", { class: "cue", text: item.cue })] : []),
+          ]),
+          h("span", { class: "dose" }, [
+            h("span", { class: "dose-main", text: view.doseMain }),
+            h("span", { class: "dose-sub", text: view.sub || "" }),
+          ]),
         ]),
-        h("span", { class: "dose" }, [
-          h("span", { class: "dose-main", text: view.doseMain }),
-          h("span", { class: "dose-sub", text: view.sub || "" }),
-        ]),
+        photo ? photoButton(view.name, photo) : null,
+        swapMeta ? swapButton(swapMeta) : null,
       ]),
       h("div", { class: "row-more" }, [
         h("div", { class: "row-more-inner" }, [explainBody]),
       ]),
     ]),
-    photo ? photoButton(view.name, photo) : null,
-    swapMeta ? swapButton(swapMeta) : null,
   ]);
   paintMark(row, state.marks[view.name]);
   attachSwipe(row);
@@ -319,23 +322,17 @@ function exerciseRow(item, key, withTarget, swapMeta) {
 }
 
 function extra() {
-  const data = state.data;
   return h("div", { class: "refs", id: "extra" }, [
-    section("warm", "Warm-ups", warmBody()),
-    section("lift", "Strength doses", liftBody()),
-    section("plan", "Runs, walks, and progression", h("div", {}, [
-      h("div", { class: "group" }, data.rules.map(ruleRow)),
-      h("div", { class: "group" }, data.progression.map(ruleRow)),
-    ])),
+    section("warm", "Warm ups", warmBody()),
+    section("plan", "Progression", progressBody()),
     section("glossary", "Glossary", glossaryBody()),
   ]);
 }
 
 function glossaryBody() {
-  return h("div", {}, buildGlossary(state.data).map((group, gi) => h("div", { class: "routine" }, [
-    h("h3", { class: "gloss-label", text: group.heading }),
-    h("div", { class: "group" }, group.items.map((item, i) => exerciseRow(item, `gloss-${gi}-${i}`, false))),
-  ])));
+  return h("div", {}, buildGlossary(state.data).map((group, gi) =>
+    subGroup(`gloss-${gi}`, group.heading, h("div", { class: "group" }, group.items.map((item, i) => exerciseRow(item, `gloss-${gi}-${i}`, false))))
+  ));
 }
 
 function photoButton(name, file) {
@@ -564,35 +561,56 @@ function tableRow(cols) {
   ]);
 }
 
-function routineGroup(title, block, prefix) {
-  return h("div", { class: "routine" }, [
-    h("h3", { class: "gloss-label", text: title }),
-    h("div", { class: "group" }, (block?.items || []).map((item, i) => exerciseRow(item, `${prefix}-${i}`, false))),
+function miniChevron() {
+  const chevron = h("span", { class: "disclosure", "aria-hidden": "true" });
+  chevron.innerHTML = '<svg viewBox="-5 0 24 24" width="20" height="20"><path d="M4 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return chevron;
+}
+
+function subGroup(id, title, body) {
+  const open = state.sub === id;
+  return h("div", { class: open ? "sub is-open" : "sub", "data-sub-wrap": id }, [
+    h("button", {
+      type: "button",
+      class: "sub-head",
+      "data-sub": id,
+      "aria-expanded": open ? "true" : "false",
+    }, [
+      h("span", { text: title }),
+      miniChevron(),
+    ]),
+    h("div", { class: "sub-body" }, [
+      h("div", { class: "sub-body-inner" }, [body]),
+    ]),
   ]);
+}
+
+function blockRows(block, prefix) {
+  return h("div", { class: "group" }, (block?.items || []).map((item, i) => exerciseRow(item, `${prefix}-${i}`, false)));
 }
 
 function warmBody() {
   const shared = state.data.shared;
-  return h("div", {}, [
-    routineGroup("Run prep", shared.runPrep, "warm-prep"),
-    routineGroup("Serratus", shared.scap, "warm-serratus"),
-    routineGroup("Hips and feet", shared.mini, "warm-hips"),
+  return h("div", { class: "subs" }, [
+    subGroup("warm-prep", "Run prep", blockRows(shared.runPrep, "warm-prep")),
+    subGroup("warm-serratus", "Serratus", blockRows(shared.scap, "warm-serratus")),
+    subGroup("warm-hips", "Hips and feet", blockRows(shared.mini, "warm-hips")),
   ]);
 }
 
-function liftBody() {
-  return h("div", {}, [
-    h("div", { class: "segment", role: "group", "aria-label": "Strength" }, [
-      h("button", { type: "button", "data-lift": "Strength A", "aria-pressed": state.lift === "Strength A" ? "true" : "false", text: "Strength A" }),
-      h("button", { type: "button", "data-lift": "Strength B", "aria-pressed": state.lift === "Strength B" ? "true" : "false", text: "Strength B" }),
-    ]),
-    h("div", { class: "group", id: "lift-list" }, liftItems()),
+function progressBody() {
+  const data = state.data;
+  const runs = data.rules.filter((rule) => rule.lead === "Runs" || rule.lead === "Build");
+  const walks = data.rules.filter((rule) => rule.lead === "Walks");
+  const sets = data.rules.filter((rule) => rule.lead !== "Runs" && rule.lead !== "Build" && rule.lead !== "Walks");
+  return h("div", { class: "subs" }, [
+    subGroup("prog-runs", "Runs", h("div", { class: "group" }, runs.map(ruleRow))),
+    subGroup("prog-walks", "Walks", h("div", { class: "group" }, walks.map(ruleRow))),
+    subGroup("prog-plan", "Progression", h("div", {}, [
+      sets.length ? h("div", { class: "group" }, sets.map(ruleRow)) : null,
+      h("div", { class: "group" }, data.progression.map(ruleRow)),
+    ])),
   ]);
-}
-
-function liftItems() {
-  const block = state.lift === "Strength A" ? state.data.shared.strengthA : state.data.shared.strengthB;
-  return block.items.map((item, i) => exerciseRow(item, `lift-${state.lift}-${i}`, true));
 }
 
 function paintSelection(index) {
@@ -605,17 +623,10 @@ function paintSelection(index) {
 
 function paintHero() {
   const day = state.data.days[state.sel];
-  const time = document.querySelector(".time");
-  if (time) time.textContent = day.time;
-  document.querySelector(".hero-title").textContent = day.name;
-  const sub = document.querySelector(".hero-sub");
-  if (sub) sub.textContent = day.sub;
-  const cap = capParts(day.cap);
-  const capEl = document.querySelector(".hero-cap");
-  if (capEl) capEl.textContent = cap.main;
-  const walk = document.querySelector(".hero-walk");
-  if (walk) walk.textContent = cap.walk;
-  document.querySelector("[data-play='day']").setAttribute("aria-label", `Play ${day.name}`);
+  const copy = document.querySelector(".hero-copy");
+  if (!copy) return;
+  copy.classList.toggle("is-warm-open", state.heroWarm);
+  copy.replaceChildren(...heroKids(day));
 }
 
 function paintDay() {
@@ -656,6 +667,7 @@ function commitDay() {
   if (next == null || next === state.sel) return;
   state.sel = next;
   state.open.clear();
+  state.heroWarm = false;
   paintHero();
   paintDay();
 }
@@ -686,12 +698,14 @@ function toggleSection(id) {
   });
 }
 
-function paintLift() {
-  document.querySelectorAll("[data-lift]").forEach((btn) => {
-    btn.setAttribute("aria-pressed", btn.dataset.lift === state.lift ? "true" : "false");
+function toggleSub(id) {
+  state.sub = state.sub === id ? null : id;
+  document.querySelectorAll("[data-sub-wrap]").forEach((wrap) => {
+    const open = state.sub === wrap.dataset.subWrap;
+    wrap.classList.toggle("is-open", open);
+    const head = wrap.querySelector(".sub-head");
+    if (head) head.setAttribute("aria-expanded", open ? "true" : "false");
   });
-  const list = document.getElementById("lift-list");
-  if (list) list.replaceChildren(...liftItems());
 }
 
 app.addEventListener("click", (event) => {
@@ -714,8 +728,14 @@ app.addEventListener("click", (event) => {
   if (play) { startPlay(play.dataset.play); return; }
   const section = event.target.closest("[data-section]");
   if (section && event.target.closest(".section-head")) { toggleSection(section.dataset.section); return; }
-  const lift = event.target.closest("[data-lift]");
-  if (lift) { state.lift = lift.dataset.lift; paintLift(); return; }
+  const sub = event.target.closest("[data-sub]");
+  if (sub && event.target.closest(".sub-head")) { toggleSub(sub.dataset.sub); return; }
+  const hero = event.target.closest("[data-hero]");
+  if (hero && !event.target.closest(".play, .hero-warm-list, [data-row], .pic, .swap")) {
+    state.heroWarm = !state.heroWarm;
+    paintHero();
+    return;
+  }
   const row = event.target.closest("[data-row]");
   if (row) toggleRow(row.dataset.row);
 });

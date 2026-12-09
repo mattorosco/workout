@@ -555,7 +555,7 @@ function glossaryGroup(name, block) {
   const kind = String(block?.kind || "");
   if (/carry/i.test(name)) return "Core/carry";
   if (/^(run|walk)$/i.test(name) || /brisk walk/i.test(name) || kind === "run" || kind === "walk") return "Conditioning";
-  if (/serratus|push-up plus/i.test(name) || /serratus/i.test(heading)) return "Serratus/shoulder";
+  if (/serratus|push up plus/i.test(name) || /serratus/i.test(heading)) return "Serratus/shoulder";
   if (kind === "push" || heading === "Push") return "Push";
   if (kind === "pull" || heading === "Pull") return "Pull";
   if (kind === "strength" || /strength/i.test(heading)) return "Legs";

@@ -8,7 +8,7 @@
   "meta": "Week 2 · Dec 7 – 13 · Push, pull, legs + runs",
   "footnote": "Updated by Grok Bot on Tue, Dec 8. Updated every Sunday.",
   "aliases": {
-    "Single-leg calf raises": "Single-leg calf raise, straight knee"
+    "Single leg calf raises": "Single leg calf raise, straight knee"
   },
   "info": {
     "Run prep routine": {
@@ -40,7 +40,7 @@
     },
     "Dumbbell floor press": {
       "bullets": [
-        "Lie on the floor with a plate-loaded handle in each hand.",
+        "Lie on the floor with a plate loaded handle in each hand.",
         "Lower for 4 seconds until your upper arms touch the floor.",
         "Pause 1 second, then press up. Rep to failure."
       ]
@@ -52,14 +52,14 @@
         "Lower for 3 seconds. Keep your legs still."
       ]
     },
-    "Pull-ups": {
+    "Pull ups": {
       "bullets": [
-        "Hang from the bar with a shoulder-width overhand grip.",
+        "Hang from the bar with a shoulder width overhand grip.",
         "Pull until your chin clears the bar.",
         "Lower for 4 seconds. Rep to failure."
       ]
     },
-    "Bent-over row": {
+    "Bent over row": {
       "bullets": [
         "Hinge forward with a flat back and the barbell hanging at your knees.",
         "Pull the bar to your lower ribs.",
@@ -101,28 +101,28 @@
         "Hold for the full time."
       ]
     },
-    "Single-leg calf raise, straight knee": {
+    "Single leg calf raise, straight knee": {
       "bullets": [
         "Stand on one foot at the edge of a step.",
         "Rise onto the ball of your foot.",
         "Lower for 3 seconds below the step."
       ]
     },
-    "Rear-foot-elevated split squat": {
+    "Rear foot elevated split squat": {
       "bullets": [
-        "Put your back foot on a bench with a plate-loaded handle in each hand.",
+        "Put your back foot on a bench with a plate loaded handle in each hand.",
         "Lower straight down for 4 seconds.",
         "Drive up through the front foot."
       ]
     },
-    "Single-leg RDL": {
+    "Single leg RDL": {
       "bullets": [
         "Stand on one leg with the dumbbell in the opposite hand.",
         "Hinge back with a flat back for 4 seconds.",
         "Drive your hip forward to stand."
       ]
     },
-    "Step-downs, 6 in box": {
+    "Step downs, 6 in box": {
       "bullets": [
         "Stand on a 6 in box on one foot, kettlebell at your chest.",
         "Lower the other heel to the floor for 3 seconds.",
@@ -136,7 +136,7 @@
         "Pause, then lower for 2 seconds."
       ]
     },
-    "Single-leg glute bridge": {
+    "Single leg glute bridge": {
       "bullets": [
         "Lie on your back with one foot flat and the kettlebell on your hip.",
         "Drive through the heel to lift your hips.",
@@ -150,10 +150,10 @@
         "Lower for 3 seconds."
       ]
     },
-    "Push-up plus": {
+    "Push up plus": {
       "bullets": [
-        "Start in a push-up top position, body in a straight line.",
-        "Do a push-up.",
+        "Start in a push up top position, body in a straight line.",
+        "Do a push up.",
         "At the top, push the floor away to round your upper back."
       ]
     },
@@ -171,7 +171,7 @@
         "Squeeze at the top, then lower."
       ]
     },
-    "Leg swings, front-back and side-side": {
+    "Leg swings, front back and side side": {
       "bullets": [
         "Hold a wall and swing one leg forward and back.",
         "Then swing it side to side.",
@@ -204,7 +204,7 @@
     {
       "lead": "Sets",
       "title": "To failure, full rest",
-      "detail": "Warm-up sets, then 1–2 working sets to failure. Rest 2–3 min. 4 sec down, 1 sec up."
+      "detail": "Warm up sets, then 1–2 working sets to failure. Rest 2–3 min. 4 sec down, 1 sec up."
     }
   ],
   "progression": [
@@ -218,7 +218,7 @@
     {
       "lead": "Weeks 3–4",
       "title": "Add load",
-      "detail": "Add 5 lb to a lift when you hit the top of its rep range. Dips and pull-ups: hold a 25 lb dumbbell between your feet."
+      "detail": "Add 5 lb to a lift when you hit the top of its rep range. Dips and pull ups: hold a 25 lb dumbbell between your feet."
     },
     {
       "lead": "Weeks 5–6",
@@ -228,7 +228,7 @@
     {
       "lead": "Week 6+",
       "title": "Add springiness",
-      "detail": "Pogo hops, side hops, and skips. Start once you can do 25 single-leg calf raises per side."
+      "detail": "Pogo hops, side hops, and skips. Start once you can do 25 single leg calf raises per side."
     }
   ],
   "weekTable": {
@@ -250,7 +250,7 @@
       ],
       [
         "Wed 9",
-        "Pull: pull-ups, rows, neck, grip",
+        "Pull: pull ups, rows, neck, grip",
         "Optional run, 15 min"
       ],
       [
@@ -260,7 +260,7 @@
       ],
       [
         "Fri 11",
-        "Legs B: split squat, single-leg RDL, step-downs",
+        "Legs B: split squat, single leg RDL, step downs",
         "None"
       ],
       [
@@ -277,7 +277,7 @@
   },
   "shared": {
     "warmup": {
-      "heading": "Warm-up",
+      "heading": "Warm up",
       "kicker": "5 min",
       "kind": "warmup",
       "gap": "transition",
@@ -286,7 +286,7 @@
         {
           "name": "Run prep routine",
           "dose": "5 min",
-          "cue": "Full list under Warm-ups, below",
+          "cue": "Bridges, calves, leg swings",
           "kind": "expand",
           "expand": "runPrep"
         }
@@ -305,20 +305,22 @@
           "sets": 1,
           "reps": 10,
           "perSide": false,
-          "rest": 12
+          "rest": 12,
+          "cue": "Squeeze the glutes, ribs down"
         },
         {
-          "name": "Single-leg calf raises",
-          "dose": "10 / side",
+          "name": "Single leg calf raises",
+          "dose": "10/side",
           "sets": 1,
           "reps": 10,
           "perSide": true,
           "rest": 12,
-          "secPerRep": 4
+          "secPerRep": 4,
+          "cue": "Full range, 3 sec down"
         },
         {
-          "name": "Leg swings, front-back and side-side",
-          "dose": "10 each / leg",
+          "name": "Leg swings, front back and side side",
+          "dose": "10 each/leg",
           "sets": 2,
           "reps": 10,
           "perSide": true,
@@ -326,7 +328,8 @@
           "setLabels": [
             "front and back",
             "side to side"
-          ]
+          ],
+          "cue": "Stand tall, swing under control"
         },
         {
           "name": "Brisk walk before jogging",
@@ -334,7 +337,8 @@
           "sets": 1,
           "seconds": 180,
           "perSide": false,
-          "rest": 0
+          "rest": 0,
+          "cue": "Short quick steps"
         }
       ]
     },
@@ -346,9 +350,9 @@
       "rest": 60,
       "items": [
         {
-          "name": "Single-leg glute bridge · 25 lb kettlebell",
-          "dose": "2 × 10 / side · 25 lb",
-          "cue": "Kettlebell on your hip, hips level",
+          "name": "Single leg glute bridge · 25 lb kettlebell",
+          "dose": "2 × 10/side · 25 lb",
+          "cue": "Hips level, weight on the hip",
           "sets": 2,
           "reps": 10,
           "perSide": true,
@@ -358,7 +362,7 @@
         {
           "name": "Tibialis raise at a wall",
           "dose": "2 × 20",
-          "cue": "Heels out, toes to shins",
+          "cue": "Heels out, toes toward the shins",
           "sets": 2,
           "reps": 20,
           "perSide": false,
@@ -366,8 +370,8 @@
           "secPerRep": 3
         },
         {
-          "name": "Single-leg calf raise, straight knee · 35 lb dumbbell",
-          "dose": "2 × 12 / side · 35 lb",
+          "name": "Single leg calf raise, straight knee · 35 lb dumbbell",
+          "dose": "2 × 12/side · 35 lb",
           "cue": "Full range, 3 sec down",
           "sets": 2,
           "reps": 12,
@@ -387,7 +391,7 @@
         {
           "name": "Serratus punch, lying on your back",
           "dose": "2 × 12 · 25 lb",
-          "cue": "Straight arm, shoulder blade up",
+          "cue": "Straight arm, shoulder blade forward",
           "sets": 2,
           "reps": 12,
           "perSide": false,
@@ -395,7 +399,7 @@
           "secPerRep": 4
         },
         {
-          "name": "Push-up plus",
+          "name": "Push up plus",
           "dose": "2 × 12",
           "cue": "Push the floor away at the top",
           "sets": 2,
@@ -406,7 +410,7 @@
         },
         {
           "name": "Suitcase carry · 35 lb dumbbell",
-          "dose": "2 × 30 sec / side · 35 lb",
+          "dose": "2 × 30 sec/side · 35 lb",
           "cue": "Stand tall, shoulders level",
           "sets": 2,
           "seconds": 30,
@@ -421,12 +425,12 @@
       "kind": "push",
       "gap": "rest",
       "rest": 150,
-      "note": "Warm-up set first. 2 working sets to failure. Rest 2–3 min.",
+      "note": "Warm up set first. 2 working sets to failure. Rest 2–3 min.",
       "items": [
         {
           "name": "Dips",
           "dose": "2 × 8–12 · bodyweight",
-          "cue": "Warm-up 1 × 6. Chest forward, 4 sec down",
+          "cue": "Chest forward, 4 sec down",
           "target": "2 × 12, then add a 25 lb dumbbell between your feet",
           "sets": 2,
           "reps": 8,
@@ -436,9 +440,9 @@
           "unit": "reps to failure"
         },
         {
-          "name": "Dumbbell floor press · two plate-loaded handles",
+          "name": "Dumbbell floor press · two plate loaded handles",
           "dose": "2 × 8–10 · 50 lb each",
-          "cue": "Warm-up 1 × 8 at 30 lb each. 4 sec down, pause on the floor",
+          "cue": "4 sec down, pause on the floor",
           "target": "2 × 10 · 60 lb each",
           "sets": 2,
           "reps": 8,
@@ -450,7 +454,7 @@
         {
           "name": "Overhead press · barbell",
           "dose": "2 × 6–8 · 75 lb",
-          "cue": "Warm-up 1 × 8 at 55 lb. Strict press, legs locked",
+          "cue": "Strict press, legs locked",
           "target": "2 × 8 · 85 lb",
           "sets": 2,
           "reps": 6,
@@ -467,12 +471,12 @@
       "kind": "pull",
       "gap": "rest",
       "rest": 150,
-      "note": "Warm-up set first. 2 working sets to failure. Rest 2–3 min.",
+      "note": "Warm up set first. 2 working sets to failure. Rest 2–3 min.",
       "items": [
         {
-          "name": "Pull-ups",
+          "name": "Pull ups",
           "dose": "2 × 6–10 · bodyweight",
-          "cue": "Warm-up 1 × 4. Chin over the bar, 4 sec down",
+          "cue": "Chin over the bar, 4 sec down",
           "target": "2 × 10, then hold a 25 lb dumbbell between your feet",
           "sets": 2,
           "reps": 6,
@@ -482,9 +486,9 @@
           "unit": "reps to failure"
         },
         {
-          "name": "Bent-over row · barbell",
+          "name": "Bent over row · barbell",
           "dose": "2 × 8–10 · 105 lb",
-          "cue": "Warm-up 1 × 8 at 75 lb. Pull to your lower ribs, 3 sec down",
+          "cue": "Pull to the lower ribs, 3 sec down",
           "target": "2 × 10 · 115 lb",
           "sets": 2,
           "reps": 8,
@@ -506,7 +510,7 @@
         },
         {
           "name": "Grippers",
-          "dose": "2 × 10 / hand",
+          "dose": "2 × 10/hand",
           "cue": "Full close, slow release",
           "sets": 2,
           "reps": 10,
@@ -522,12 +526,12 @@
       "kind": "strength",
       "gap": "rest",
       "rest": 150,
-      "note": "Warm-up set first. 2 working sets to failure. Rest 2–3 min.",
+      "note": "Warm up set first. 2 working sets to failure. Rest 2–3 min.",
       "items": [
         {
-          "name": "Goblet squat · plate-loaded handle",
+          "name": "Goblet squat · plate loaded handle",
           "dose": "2 × 8–12 · 60 lb",
-          "cue": "Warm-up 1 × 8 with the 25 lb kettlebell. 4 sec down",
+          "cue": "4 sec down, knees over the toes",
           "target": "2 × 12 · 70 lb",
           "sets": 2,
           "reps": 8,
@@ -539,7 +543,7 @@
         {
           "name": "Romanian deadlift · barbell",
           "dose": "2 × 8–10 · 115 lb",
-          "cue": "Warm-up 1 × 8 at 85 lb. Hips back, bar close, 4 sec down",
+          "cue": "Hips back, bar close, 4 sec down",
           "target": "2 × 10 · 135 lb",
           "sets": 2,
           "reps": 8,
@@ -551,7 +555,7 @@
         {
           "name": "Spanish squat or wall sit",
           "dose": "2 × 45 sec · 25 lb kettlebell",
-          "cue": "Thighs parallel, kettlebell at your chest",
+          "cue": "Thighs parallel, weight at the chest",
           "target": "2 × 60 sec · 35 lb",
           "sets": 2,
           "seconds": 45,
@@ -559,10 +563,10 @@
           "rest": 90
         },
         {
-          "name": "Single-leg calf raise, straight knee · 35 lb dumbbell",
-          "dose": "2 × 12 / side · 35 lb",
+          "name": "Single leg calf raise, straight knee · 35 lb dumbbell",
+          "dose": "2 × 12/side · 35 lb",
           "cue": "Full range, 3 sec down",
-          "target": "2 × 15 / side · 35 lb",
+          "target": "2 × 15/side · 35 lb",
           "sets": 2,
           "reps": 12,
           "perSide": true,
@@ -577,13 +581,13 @@
       "kind": "strength",
       "gap": "rest",
       "rest": 120,
-      "note": "Warm-up set first. 2 working sets to failure. Rest 2–3 min.",
+      "note": "Warm up set first. 2 working sets to failure. Rest 2–3 min.",
       "items": [
         {
-          "name": "Rear-foot-elevated split squat · two plate-loaded handles",
-          "dose": "2 × 8 / side · 40 lb each",
-          "cue": "Warm-up 1 × 6 / side at 20 lb each. 4 sec down",
-          "target": "2 × 10 / side · 50 lb each",
+          "name": "Rear foot elevated split squat · two plate loaded handles",
+          "dose": "2 × 8/side · 40 lb each",
+          "cue": "4 sec down through the front foot",
+          "target": "2 × 10/side · 50 lb each",
           "sets": 2,
           "reps": 8,
           "perSide": true,
@@ -592,10 +596,10 @@
           "unit": "reps to failure"
         },
         {
-          "name": "Single-leg RDL · 35 lb dumbbell",
-          "dose": "2 × 8 / side · 35 lb",
-          "cue": "Warm-up 1 × 6 / side at 25 lb. Weight opposite the standing leg",
-          "target": "2 × 10 / side · 35 lb",
+          "name": "Single leg RDL · 35 lb dumbbell",
+          "dose": "2 × 8/side · 35 lb",
+          "cue": "Weight opposite the standing leg",
+          "target": "2 × 10/side · 35 lb",
           "sets": 2,
           "reps": 8,
           "perSide": true,
@@ -604,10 +608,10 @@
           "unit": "reps to failure"
         },
         {
-          "name": "Step-downs, 6 in box · 25 lb kettlebell",
-          "dose": "2 × 8 / side · 25 lb",
+          "name": "Step downs, 6 in box · 25 lb kettlebell",
+          "dose": "2 × 8/side · 25 lb",
           "cue": "3 sec down, hips level",
-          "target": "2 × 10 / side · 35 lb",
+          "target": "2 × 10/side · 35 lb",
           "sets": 2,
           "reps": 8,
           "perSide": true,
@@ -643,7 +647,7 @@
             {
               "name": "Run",
               "dose": "15–20 min",
-              "cue": "Flat, quick short steps. Run/walk is fine (3 min jog, 1 min walk)",
+              "cue": "Short steps, land under the hips",
               "sets": 1,
               "seconds": 1200,
               "perSide": false,
@@ -684,7 +688,7 @@
       "label": "Wed, Dec 9",
       "tag": "Pull",
       "name": "Pull + optional run",
-      "sub": "Pull-ups, rows, neck and grip, optional run",
+      "sub": "Pull ups, rows, neck and grip, optional run",
       "time": "50–60 min",
       "cap": "Run cap: 15 min, optional. Walk cap: trails 2.5–3 mi",
       "blocks": [
@@ -701,7 +705,7 @@
             {
               "name": "Run",
               "dose": "15 min",
-              "cue": "Optional, or walk 20 min",
+              "cue": "Short steps, land under the hips",
               "sets": 1,
               "seconds": 900,
               "perSide": false,
@@ -739,7 +743,7 @@
       "label": "Fri, Dec 11",
       "tag": "Legs",
       "name": "Legs B",
-      "sub": "Split squat, single-leg RDL, step-downs",
+      "sub": "Split squat, single leg RDL, step downs",
       "time": "About 40 min",
       "cap": "Run: none today. Walk cap: trails 2.5–3 mi",
       "blocks": [
@@ -776,7 +780,7 @@
             {
               "name": "Run",
               "dose": "20–25 min",
-              "cue": "Flat. Run/walk is fine",
+              "cue": "Short steps, land under the hips",
               "sets": 1,
               "seconds": 1500,
               "perSide": false,
@@ -794,7 +798,7 @@
             {
               "name": "Push or pull",
               "dose": "Optional",
-              "cue": "Repeat Monday's push or Wednesday's pull",
+              "cue": "Monday push or Wednesday pull",
               "kind": "cue",
               "speak": "Optional. Repeat Monday's push or Wednesday's pull."
             }
@@ -824,7 +828,7 @@
             {
               "name": "Walk",
               "dose": "20–40 min",
-              "cue": "Flat route. Cap trails at 2.5–3 miles.",
+              "cue": "Even pace, flat route",
               "sets": 1,
               "seconds": 2400,
               "perSide": false,
