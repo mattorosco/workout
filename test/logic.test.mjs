@@ -10,6 +10,7 @@ import {
   isPlayableBlock,
   isoInTimeZone,
   parseDose,
+  doseColumn,
   presentRow,
   selectIndex,
   playableBlocks,
@@ -50,6 +51,18 @@ test("dose parser and row display keep the prescription scannable", () => {
   const split = presentRow({ name: "Dumbbell floor press", dose: "3 × 10 · two ~25 lb" });
   assert.equal(split.doseMain, "3 × 10");
   assert.equal(split.sub, "two ~25 lb");
+  assert.deepEqual(
+    doseColumn({ sets: 2, reps: 8, repsMax: 12, weight: "60 lb" }),
+    ["2 sets", "8 to 12 reps", "60 lb"],
+  );
+  assert.deepEqual(
+    doseColumn({ sets: 2, reps: 8, bodyweight: true }),
+    ["2 sets", "8 reps", "Bodyweight"],
+  );
+  assert.deepEqual(
+    doseColumn({ sets: 1, secondsMin: 900, secondsMax: 1200, seconds: 1200 }),
+    ["", "15 to 20 min", ""],
+  );
 });
 
 test("info lookup uses aliases and ignores the load after the dot", () => {
@@ -74,7 +87,7 @@ test("simple mode hides complex-only blocks and keeps Monday's session", () => {
   assert.deepEqual(simple.map((b) => b.heading), ["Warm up", "Run", "Push"]);
   const complex = visibleBlocks(data.days[0], true, data);
   assert.equal(complex.some((b) => b.heading === "After"), false);
-  assert.equal(data.days[0].cap.includes("15–20 min"), true);
+  assert.equal(data.days[0].cap.includes("15 to 20 min"), true);
   assert.equal(data.days[6].cap.includes("2.5–3 mi"), true);
 });
 

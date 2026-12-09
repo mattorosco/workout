@@ -6,6 +6,7 @@ import {
   isoInTimeZone,
   isPlayableBlock,
   playableBlocks,
+  doseColumn,
   presentRow,
   resolveBlock,
   selectIndex,
@@ -204,10 +205,11 @@ function weekStrip() {
       "aria-selected": i === sel ? "true" : "false",
       "aria-label": day.label,
     }, [
-      h("span", { class: "dow", text: day.short }),
-      h("span", { class: "num", text: String(day.date) }),
+      h("span", { class: "day-pill" }, [
+        h("span", { class: "dow", text: day.short }),
+        h("span", { class: "num", text: String(day.date) }),
+      ]),
       h("span", { class: "tag", text: day.tag }),
-      h("span", { class: "dot" }),
     ]);
   }));
 }
@@ -306,18 +308,15 @@ function exerciseRow(item, key, withTarget, swapMeta) {
             ...(withTarget && item.target ? [h("span", { class: "cue", text: "Target: " + item.target })] : []),
             ...(item.cue ? [h("span", { class: "cue", text: item.cue })] : []),
           ]),
-          h("span", { class: "dose" }, [
-            h("span", { class: "dose-main", text: view.doseMain }),
-            h("span", { class: "dose-sub", text: view.sub || "" }),
-          ]),
+          h("span", { class: "dose" }, doseColumn(item).map((line) => h("span", { class: "dose-line", text: line || "\u00a0" }))),
         ]),
-        photo ? photoButton(view.name, photo) : null,
-        swapMeta ? swapButton(swapMeta) : null,
       ]),
       h("div", { class: "row-more" }, [
         h("div", { class: "row-more-inner" }, [explainBody]),
       ]),
     ]),
+    photo ? photoButton(view.name, photo) : null,
+    swapMeta ? swapButton(swapMeta) : null,
   ]);
   paintMark(row, state.marks[view.name]);
   attachSwipe(row);
@@ -573,6 +572,7 @@ function warmBody() {
     subGroup("warm-prep", "Run prep", blockRows(shared.runPrep, "warm-prep")),
     subGroup("warm-serratus", "Serratus", blockRows(shared.scap, "warm-serratus")),
     subGroup("warm-hips", "Hips and feet", blockRows(shared.mini, "warm-hips")),
+    subGroup("warm-evening", "Evening routine", blockRows(shared.evening, "warm-evening")),
   ]);
 }
 

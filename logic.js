@@ -85,6 +85,43 @@ export function presentRow(item) {
   return { name, doseMain, sub, cue: item.cue || "" };
 }
 
+function formatSpan(lo, hi) {
+  if (lo && hi && lo !== hi) {
+    if (lo >= 60 && hi >= 60 && lo % 60 === 0 && hi % 60 === 0) return `${lo / 60} to ${hi / 60} min`;
+    if (lo < 60 && hi < 60) return `${lo} to ${hi} sec`;
+  }
+  const s = hi || lo || 0;
+  if (s >= 60 && s % 60 === 0) return `${s / 60} min`;
+  if (s >= 60) return `${Math.floor(s / 60)} min ${s % 60} sec`;
+  return `${s} sec`;
+}
+
+export function doseColumn(item) {
+  const perSide = Boolean(item?.perSide);
+  const sets = typeof item?.sets === "number" ? item.sets : null;
+  const hasReps = typeof item?.reps === "number";
+  const repsMax = typeof item?.repsMax === "number" ? item.repsMax : null;
+  const timeHi = item?.secondsMax ?? item?.seconds;
+  const timeLo = item?.secondsMin;
+  const hasTime = typeof timeHi === "number" || typeof timeLo === "number";
+  let setsLine = "";
+  if (sets && (hasReps || sets > 1)) setsLine = sets === 1 ? "1 set" : `${sets} sets`;
+  let work = "";
+  if (hasReps) {
+    const lo = item.reps;
+    const hi = repsMax && repsMax !== lo ? repsMax : null;
+    const count = hi ? `${lo} to ${hi}` : String(lo);
+    const word = (hi || lo) === 1 ? "rep" : "reps";
+    work = `${count} ${word}${perSide ? "/side" : ""}`;
+  } else if (hasTime) {
+    work = formatSpan(timeLo, timeHi ?? timeLo) + (perSide ? "/side" : "");
+  }
+  let weight = "";
+  if (item?.bodyweight) weight = "Bodyweight";
+  else if (item?.weight) weight = String(item.weight);
+  return [setsLine, work, weight];
+}
+
 export function infoFor(name, data) {
   const base = String(name || "").split(" · ")[0].trim();
   const key = data.aliases?.[base] || base;
@@ -579,7 +616,7 @@ export function canonicalItem(item) {
     cue: item?.cue || "",
     kind: item?.kind === "cue" ? "cue" : "work",
   };
-  for (const key of ["sets", "reps", "seconds", "perSide", "eachWay", "rest", "secPerRep", "unit", "setLabels", "target"]) {
+  for (const key of ["sets", "reps", "repsMax", "seconds", "secondsMin", "secondsMax", "perSide", "eachWay", "rest", "secPerRep", "unit", "setLabels", "target", "weight", "bodyweight"]) {
     if (item?.[key] != null) next[key] = item[key];
   }
   return next;

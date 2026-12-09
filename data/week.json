@@ -14,7 +14,7 @@
     "Run prep routine": {
       "bullets": [
         "Four quick moves before a run or leg day.",
-        "It takes about 5 minutes.",
+        "It takes 4 to 6 min.",
         "Finish with a brisk walk."
       ]
     },
@@ -22,7 +22,7 @@
       "bullets": [
         "Run on flat ground at a conversational pace.",
         "Short, quick steps. Land under your hips.",
-        "Run/walk intervals work, such as 3 min jog, 1 min walk."
+        "Run/walk intervals work, such as a 2 to 3 min jog and a 1 to 2 min walk."
       ]
     },
     "Walk": {
@@ -183,12 +183,61 @@
         "Walk a little faster than normal for 2 to 3 minutes.",
         "Swing your arms and take short, quick steps."
       ]
+    },
+    "90/90 hip switches": {
+      "bullets": [
+        "Sit with both knees bent at right angles, one in front and one out to the side.",
+        "Keep both knees on the floor and switch sides slowly.",
+        "Sit tall over the front shin."
+      ]
+    },
+    "Couch stretch": {
+      "bullets": [
+        "Kneel with the back knee close to a wall or couch and the front foot forward.",
+        "Keep the torso tall and the back hip square.",
+        "Hold, then switch legs."
+      ]
+    },
+    "Figure four stretch": {
+      "bullets": [
+        "Lie on your back and rest one ankle across the opposite thigh.",
+        "Draw the uncrossed leg toward you until the hip stretches.",
+        "Keep the head down and switch sides."
+      ]
+    },
+    "Calf and soleus stretch on a step": {
+      "bullets": [
+        "Stand with the ball of one foot on a step and the heel dropped below it.",
+        "Hold with the knee straight, then bend the knee slightly.",
+        "Switch legs."
+      ]
+    },
+    "Foot doming": {
+      "bullets": [
+        "Stand with the foot flat and the toes relaxed.",
+        "Shorten the arch by drawing the ball of the foot toward the heel.",
+        "Keep the toes down and switch feet."
+      ]
+    },
+    "Thoracic openers": {
+      "bullets": [
+        "Lie on your side with the knees stacked and the arms reaching forward.",
+        "Open the top arm across the chest and follow it with your eyes.",
+        "Keep the knees together and switch sides."
+      ]
+    },
+    "Dead hang": {
+      "bullets": [
+        "Hang from a bar with the hands just outside the shoulders.",
+        "Keep the arms straight and the shoulders pulled slightly down.",
+        "Step down when the time is up."
+      ]
     }
   },
   "rules": [
     {
       "lead": "Runs",
-      "title": "Flat, 15–25 min",
+      "title": "Flat, 15 to 25 min",
       "detail": "Quick short steps. Run/walk intervals allowed. Land under your hips."
     },
     {
@@ -204,14 +253,14 @@
     {
       "lead": "Sets",
       "title": "To failure, full rest",
-      "detail": "Warm up sets, then 1–2 working sets to failure. Rest 2–3 min. 4 sec down, 1 sec up."
+      "detail": "Warm up sets, then 1–2 working sets to failure. Rest 2 to 3 min. 4 sec down, 1 sec up."
     }
   ],
   "progression": [
     {
       "lead": "Week 2",
       "title": "Heavy base · you are in week 2",
-      "detail": "Two working sets to failure per lift. Rest 2–3 min. Runs stay at these caps.",
+      "detail": "Two working sets to failure per lift. Rest 2 to 3 min. Runs stay at these caps.",
       "status": "Now",
       "tone": "ok"
     },
@@ -241,7 +290,7 @@
       [
         "Mon 7",
         "Push: dips, floor press, overhead press",
-        "Run, 15–20 min"
+        "Run, 15 to 20 min"
       ],
       [
         "Tue 8",
@@ -251,7 +300,7 @@
       [
         "Wed 9",
         "Pull: pull ups, rows, neck, grip",
-        "Optional run, 15 min"
+        "Optional run, 12 to 18 min"
       ],
       [
         "Thu 10",
@@ -266,7 +315,7 @@
       [
         "Sat 12",
         "Optional push or pull",
-        "Run, 20–25 min"
+        "Run, 20 to 25 min"
       ],
       [
         "Sun 13",
@@ -278,15 +327,15 @@
   "shared": {
     "warmup": {
       "heading": "Warm up",
-      "kicker": "5 min",
+      "kicker": "4 to 6 min",
       "kind": "warmup",
       "gap": "transition",
       "rest": 15,
       "items": [
         {
           "name": "Run prep routine",
-          "dose": "5 min",
-          "cue": "Bridges, straight knee calf raises, hip swings",
+          "dose": "4 to 6 min",
+          "cue": "Bridges, calves, then hip swings",
           "kind": "expand",
           "expand": "runPrep"
         }
@@ -294,7 +343,7 @@
     },
     "runPrep": {
       "heading": "Run prep",
-      "kicker": "About 5 min",
+      "kicker": "4 to 6 min",
       "kind": "warmup",
       "gap": "transition",
       "rest": 12,
@@ -306,7 +355,7 @@
           "reps": 10,
           "perSide": false,
           "rest": 12,
-          "cue": "Heels down, ribs stacked, squeeze the glutes at the top"
+          "cue": "Heels down, ribs stacked"
         },
         {
           "name": "Single leg calf raises",
@@ -316,7 +365,7 @@
           "perSide": true,
           "rest": 12,
           "secPerRep": 4,
-          "cue": "Knee straight, rise onto the ball of the foot, lower the heel slowly"
+          "cue": "Knee straight, slow heel drop"
         },
         {
           "name": "Leg swings, front back and side side",
@@ -329,22 +378,24 @@
             "front and back",
             "side to side"
           ],
-          "cue": "Stand tall, swing from the hip, keep the torso quiet"
+          "cue": "Swing from the hip, torso quiet"
         },
         {
           "name": "Brisk walk before jogging",
-          "dose": "2–3 min",
+          "dose": "2 to 3 min",
           "sets": 1,
           "seconds": 180,
           "perSide": false,
           "rest": 0,
-          "cue": "Short quick steps, land under the hips"
+          "cue": "Short steps, land under the hips",
+          "secondsMin": 120,
+          "secondsMax": 180
         }
       ]
     },
     "mini": {
       "heading": "Hips and feet",
-      "kicker": "About 8 min",
+      "kicker": "6 to 10 min",
       "kind": "mini",
       "gap": "transition",
       "rest": 60,
@@ -352,17 +403,18 @@
         {
           "name": "Single leg glute bridge · 25 lb kettlebell",
           "dose": "2 × 10/side · 25 lb",
-          "cue": "Hips level, drive through the heel, pause at the top",
+          "cue": "Hips level, drive through the heel",
           "sets": 2,
           "reps": 10,
           "perSide": true,
           "rest": 60,
-          "secPerRep": 4
+          "secPerRep": 4,
+          "weight": "25 lb"
         },
         {
           "name": "Tibialis raise at a wall",
           "dose": "2 × 20",
-          "cue": "Heels out, lift the toes toward the shins, lower slowly",
+          "cue": "Heels out, toes toward the shins",
           "sets": 2,
           "reps": 20,
           "perSide": false,
@@ -372,18 +424,19 @@
         {
           "name": "Single leg calf raise, straight knee · 35 lb dumbbell",
           "dose": "2 × 12/side · 35 lb",
-          "cue": "Knee locked, rise onto the ball of the foot, lower below the step",
+          "cue": "Knee locked, lower below the step",
           "sets": 2,
           "reps": 12,
           "perSide": true,
           "rest": 60,
-          "secPerRep": 5
+          "secPerRep": 5,
+          "weight": "35 lb"
         }
       ]
     },
     "scap": {
       "heading": "Serratus",
-      "kicker": "About 8 min",
+      "kicker": "6 to 10 min",
       "kind": "mini",
       "gap": "transition",
       "rest": 60,
@@ -391,31 +444,36 @@
         {
           "name": "Serratus punch, lying on your back",
           "dose": "2 × 12 · 25 lb",
-          "cue": "Straight arm, punch the shoulder blade forward, ribs quiet",
+          "cue": "Punch the shoulder blade forward",
           "sets": 2,
           "reps": 12,
           "perSide": false,
           "rest": 60,
-          "secPerRep": 4
+          "secPerRep": 4,
+          "weight": "25 lb"
         },
         {
           "name": "Push up plus",
           "dose": "2 × 12",
-          "cue": "Arms straight, push the shoulder blades apart at the top",
+          "cue": "Push the shoulder blades apart",
           "sets": 2,
           "reps": 12,
           "perSide": false,
           "rest": 60,
-          "secPerRep": 4
+          "secPerRep": 4,
+          "bodyweight": true
         },
         {
           "name": "Suitcase carry · 35 lb dumbbell",
           "dose": "2 × 30 sec/side · 35 lb",
-          "cue": "Ribs down, shoulders level, don't lean to the weight",
+          "cue": "Ribs down, shoulders level",
           "sets": 2,
           "seconds": 30,
           "perSide": true,
-          "rest": 60
+          "rest": 60,
+          "secondsMin": 25,
+          "secondsMax": 35,
+          "weight": "35 lb"
         }
       ]
     },
@@ -425,43 +483,49 @@
       "kind": "push",
       "gap": "rest",
       "rest": 150,
-      "note": "Warm up set first. 2 working sets to failure. Rest 2–3 min.",
+      "note": "Warm up set first. 2 working sets to failure. Rest 2 to 3 min.",
       "items": [
         {
           "name": "Dips",
           "dose": "2 × 8–12 · bodyweight",
-          "cue": "Chest forward, elbows back, lower until the upper arms are level",
+          "cue": "Chest forward, elbows back",
           "target": "2 × 12, then add a 25 lb dumbbell between your feet",
           "sets": 2,
           "reps": 8,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
-          "unit": "reps to failure"
+          "unit": "reps to failure",
+          "repsMax": 12,
+          "bodyweight": true
         },
         {
           "name": "Dumbbell floor press · two plate loaded handles",
           "dose": "2 × 8–10 · 50 lb each",
-          "cue": "Wrists over elbows, pause on the floor, press straight up",
+          "cue": "Pause on the floor, press up",
           "target": "2 × 10 · 60 lb each",
           "sets": 2,
           "reps": 8,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
-          "unit": "reps to failure"
+          "unit": "reps to failure",
+          "repsMax": 10,
+          "weight": "50 lb each"
         },
         {
           "name": "Overhead press · barbell",
           "dose": "2 × 6–8 · 75 lb",
-          "cue": "Bar on the front of the shoulders, press straight up, legs locked",
+          "cue": "Press straight up, legs locked",
           "target": "2 × 8 · 85 lb",
           "sets": 2,
           "reps": 6,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
-          "unit": "reps to failure"
+          "unit": "reps to failure",
+          "repsMax": 8,
+          "weight": "75 lb"
         }
       ]
     },
@@ -471,47 +535,52 @@
       "kind": "pull",
       "gap": "rest",
       "rest": 150,
-      "note": "Warm up set first. 2 working sets to failure. Rest 2–3 min.",
+      "note": "Warm up set first. 2 working sets to failure. Rest 2 to 3 min.",
       "items": [
         {
           "name": "Pull ups",
           "dose": "2 × 6–10 · bodyweight",
-          "cue": "Pull the chest toward the bar, lower to a straight arm",
+          "cue": "Chest toward the bar, lower straight",
           "target": "2 × 10, then hold a 25 lb dumbbell between your feet",
           "sets": 2,
           "reps": 6,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
-          "unit": "reps to failure"
+          "unit": "reps to failure",
+          "repsMax": 10,
+          "bodyweight": true
         },
         {
           "name": "Bent over row · barbell",
           "dose": "2 × 8–10 · 105 lb",
-          "cue": "Flat back, pull the bar to the lower ribs, squeeze the shoulder blades",
+          "cue": "Flat back, bar to the lower ribs",
           "target": "2 × 10 · 115 lb",
           "sets": 2,
           "reps": 8,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
-          "unit": "reps to failure"
+          "unit": "reps to failure",
+          "repsMax": 10,
+          "weight": "105 lb"
         },
         {
           "name": "Neck harness · 25 lb",
           "dose": "1 × 15 · 25 lb",
-          "cue": "Chin toward the chest and back, torso stays still",
+          "cue": "Chin to the chest, torso still",
           "target": "1 × 15 · 35 lb",
           "sets": 1,
           "reps": 15,
           "perSide": false,
           "rest": 60,
-          "secPerRep": 6
+          "secPerRep": 6,
+          "weight": "25 lb"
         },
         {
           "name": "Grippers",
           "dose": "2 × 10/hand",
-          "cue": "Straight wrist, close the gripper fully, open slowly",
+          "cue": "Straight wrist, close fully",
           "sets": 2,
           "reps": 10,
           "perSide": true,
@@ -522,101 +591,197 @@
     },
     "strengthA": {
       "heading": "Strength A",
-      "kicker": "2–3 min rest",
+      "kicker": "2 to 3 min rest",
       "kind": "strength",
       "gap": "rest",
       "rest": 150,
-      "note": "Warm up set first. 2 working sets to failure. Rest 2–3 min.",
+      "note": "Warm up set first. 2 working sets to failure. Rest 2 to 3 min.",
       "items": [
         {
           "name": "Goblet squat · plate loaded handle",
           "dose": "2 × 8–12 · 60 lb",
-          "cue": "Elbows inside knees, chest up, sit between the heels, drive through the midfoot",
+          "cue": "Elbows inside knees, drive through midfoot",
           "target": "2 × 12 · 70 lb",
           "sets": 2,
           "reps": 8,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
-          "unit": "reps to failure"
+          "unit": "reps to failure",
+          "repsMax": 12,
+          "weight": "60 lb"
         },
         {
           "name": "Romanian deadlift · barbell",
           "dose": "2 × 8–10 · 115 lb",
-          "cue": "Soft knees, hips back, bar close to the legs, stand by driving the hips",
+          "cue": "Hips back, bar close to the legs",
           "target": "2 × 10 · 135 lb",
           "sets": 2,
           "reps": 8,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
-          "unit": "reps to failure"
+          "unit": "reps to failure",
+          "repsMax": 10,
+          "weight": "115 lb"
         },
         {
           "name": "Spanish squat or wall sit",
           "dose": "2 × 45 sec · 25 lb kettlebell",
-          "cue": "Back on the wall, thighs parallel, knees over the midfoot",
+          "cue": "Thighs parallel, knees over midfoot",
           "target": "2 × 60 sec · 35 lb",
           "sets": 2,
           "seconds": 45,
           "perSide": false,
-          "rest": 90
+          "rest": 90,
+          "secondsMin": 40,
+          "secondsMax": 50,
+          "weight": "25 lb"
         },
         {
           "name": "Single leg calf raise, straight knee · 35 lb dumbbell",
           "dose": "2 × 12/side · 35 lb",
-          "cue": "Knee locked, rise onto the ball of the foot, lower below the step",
+          "cue": "Knee locked, lower below the step",
           "target": "2 × 15/side · 35 lb",
           "sets": 2,
           "reps": 12,
           "perSide": true,
           "rest": 90,
-          "secPerRep": 5
+          "secPerRep": 5,
+          "weight": "35 lb"
         }
       ]
     },
     "strengthB": {
       "heading": "Strength B",
-      "kicker": "2–3 min rest",
+      "kicker": "2 to 3 min rest",
       "kind": "strength",
       "gap": "rest",
       "rest": 120,
-      "note": "Warm up set first. 2 working sets to failure. Rest 2–3 min.",
+      "note": "Warm up set first. 2 working sets to failure. Rest 2 to 3 min.",
       "items": [
         {
           "name": "Rear foot elevated split squat · two plate loaded handles",
           "dose": "2 × 8/side · 40 lb each",
-          "cue": "Torso tall, lower straight down, drive through the front heel",
+          "cue": "Lower straight down, drive the front heel",
           "target": "2 × 10/side · 50 lb each",
           "sets": 2,
           "reps": 8,
           "perSide": true,
           "rest": 120,
           "secPerRep": 5,
-          "unit": "reps to failure"
+          "unit": "reps to failure",
+          "weight": "40 lb each"
         },
         {
           "name": "Single leg RDL · 35 lb dumbbell",
           "dose": "2 × 8/side · 35 lb",
-          "cue": "Hips square, hinge on one leg, weight opposite the standing leg",
+          "cue": "Hips square, weight opposite the standing leg",
           "target": "2 × 10/side · 35 lb",
           "sets": 2,
           "reps": 8,
           "perSide": true,
           "rest": 120,
           "secPerRep": 5,
-          "unit": "reps to failure"
+          "unit": "reps to failure",
+          "weight": "35 lb"
         },
         {
           "name": "Step downs, 6 in box · 25 lb kettlebell",
           "dose": "2 × 8/side · 25 lb",
-          "cue": "Lower the free heel slowly, hips level, knee tracks the toes",
+          "cue": "Hips level, knee tracks the toes",
           "target": "2 × 10/side · 35 lb",
           "sets": 2,
           "reps": 8,
           "perSide": true,
           "rest": 90,
-          "secPerRep": 5
+          "secPerRep": 5,
+          "weight": "25 lb"
+        }
+      ]
+    },
+    "evening": {
+      "heading": "Evening routine",
+      "kicker": "10 to 15 min",
+      "kind": "mini",
+      "gap": "transition",
+      "rest": 20,
+      "note": "10 to 15 min. Floor work for hips, knees, feet, ankles and the upper back.",
+      "items": [
+        {
+          "name": "90/90 hip switches",
+          "dose": "2 × 8/side",
+          "sets": 2,
+          "reps": 8,
+          "perSide": true,
+          "rest": 20,
+          "secPerRep": 4,
+          "cue": "Both knees down, switch slow"
+        },
+        {
+          "name": "Couch stretch",
+          "dose": "2 × 30–45 sec/side",
+          "sets": 2,
+          "seconds": 45,
+          "secondsMin": 30,
+          "secondsMax": 45,
+          "perSide": true,
+          "rest": 20,
+          "cue": "Back knee under the hip, torso tall"
+        },
+        {
+          "name": "Figure four stretch",
+          "dose": "2 × 30–45 sec/side",
+          "sets": 2,
+          "seconds": 45,
+          "secondsMin": 30,
+          "secondsMax": 45,
+          "perSide": true,
+          "rest": 20,
+          "cue": "Ankle over the thigh, sit the hips back"
+        },
+        {
+          "name": "Calf and soleus stretch on a step",
+          "dose": "2 × 30–40 sec/side",
+          "sets": 2,
+          "seconds": 40,
+          "secondsMin": 30,
+          "secondsMax": 40,
+          "perSide": true,
+          "rest": 20,
+          "cue": "Heel below the step, knee straight then bent"
+        },
+        {
+          "name": "Foot doming",
+          "dose": "2 × 8/side",
+          "sets": 2,
+          "reps": 8,
+          "perSide": true,
+          "rest": 20,
+          "secPerRep": 3,
+          "cue": "Shorten the arch, toes stay flat"
+        },
+        {
+          "name": "Thoracic openers",
+          "dose": "2 × 8/side",
+          "sets": 2,
+          "reps": 8,
+          "perSide": true,
+          "rest": 20,
+          "secPerRep": 4,
+          "cue": "Knees stay down, rotate the chest"
+        },
+        {
+          "name": "Dead hang",
+          "dose": "2 × 20–40 sec",
+          "sets": 2,
+          "seconds": 40,
+          "secondsMin": 20,
+          "secondsMax": 40,
+          "perSide": false,
+          "rest": 30,
+          "bodyweight": true,
+          "cue": "Arms straight, shoulders active"
         }
       ]
     }
@@ -631,8 +796,8 @@
       "tag": "Push",
       "name": "Push + run",
       "sub": "Run, then dips, floor press and overhead press",
-      "time": "60–70 min",
-      "cap": "Run cap: 15–20 min. Walk cap: trails 2.5–3 mi",
+      "time": "60 to 70 min",
+      "cap": "Run cap: 15 to 20 min. Walk cap: trails 2.5–3 mi",
       "blocks": [
         {
           "use": "warmup"
@@ -646,12 +811,14 @@
           "items": [
             {
               "name": "Run",
-              "dose": "15–20 min",
-              "cue": "Short quick steps, land under the hips",
+              "dose": "15 to 20 min",
+              "cue": "Short steps, land under the hips",
               "sets": 1,
               "seconds": 1200,
               "perSide": false,
-              "rest": 20
+              "rest": 20,
+              "secondsMin": 900,
+              "secondsMax": 1200
             }
           ]
         },
@@ -669,7 +836,7 @@
       "tag": "Legs",
       "name": "Legs A",
       "sub": "Goblet squat, Romanian deadlift, wall sit, calf raise",
-      "time": "About 45 min",
+      "time": "40 to 50 min",
       "cap": "Run: none today. Walk cap: trails 2.5–3 mi",
       "blocks": [
         {
@@ -689,14 +856,14 @@
       "tag": "Pull",
       "name": "Pull + optional run",
       "sub": "Pull ups, rows, neck and grip, optional run",
-      "time": "50–60 min",
-      "cap": "Run cap: 15 min, optional. Walk cap: trails 2.5–3 mi",
+      "time": "50 to 60 min",
+      "cap": "Run cap: 12 to 18 min, optional. Walk cap: trails 2.5–3 mi",
       "blocks": [
         {
           "use": "scap",
           "heading": "Warm up",
           "kind": "warmup",
-          "kicker": "About 8 min"
+          "kicker": "6 to 10 min"
         },
         {
           "use": "pull"
@@ -710,12 +877,14 @@
           "items": [
             {
               "name": "Run",
-              "dose": "15 min",
-              "cue": "Short quick steps, land under the hips",
+              "dose": "12 to 18 min",
+              "cue": "Short steps, land under the hips",
               "sets": 1,
               "seconds": 900,
               "perSide": false,
-              "rest": 20
+              "rest": 20,
+              "secondsMin": 720,
+              "secondsMax": 1080
             }
           ]
         }
@@ -730,7 +899,7 @@
       "tag": "PT",
       "name": "Serratus + hips and feet",
       "sub": "Serratus, glute bridge, calf and tibialis",
-      "time": "About 20 min",
+      "time": "15 to 25 min",
       "cap": "Run: none today. Walk cap: trails 2.5–3 mi",
       "blocks": [
         {
@@ -753,7 +922,7 @@
       "tag": "Legs",
       "name": "Legs B",
       "sub": "Split squat, single leg RDL, step downs",
-      "time": "About 40 min",
+      "time": "35 to 45 min",
       "cap": "Run: none today. Walk cap: trails 2.5–3 mi",
       "blocks": [
         {
@@ -773,8 +942,8 @@
       "tag": "Run",
       "name": "Long run",
       "sub": "Your longest run of the week",
-      "time": "30–40 min",
-      "cap": "Run cap: 20–25 min. Walk cap: trails 2.5–3 mi",
+      "time": "30 to 40 min",
+      "cap": "Run cap: 20 to 25 min. Walk cap: trails 2.5–3 mi",
       "blocks": [
         {
           "use": "warmup"
@@ -788,12 +957,14 @@
           "items": [
             {
               "name": "Run",
-              "dose": "20–25 min",
-              "cue": "Short quick steps, land under the hips",
+              "dose": "20 to 25 min",
+              "cue": "Short steps, land under the hips",
               "sets": 1,
               "seconds": 1500,
               "perSide": false,
-              "rest": 20
+              "rest": 20,
+              "secondsMin": 1200,
+              "secondsMax": 1500
             }
           ]
         },
@@ -807,7 +978,7 @@
             {
               "name": "Push or pull",
               "dose": "Optional",
-              "cue": "Same setup as that day, full range, same tempo",
+              "cue": "Full range, same tempo as that day",
               "kind": "cue",
               "speak": "Optional. Repeat Monday's push or Wednesday's pull."
             }
@@ -824,7 +995,7 @@
       "tag": "Rest",
       "name": "Rest + walk",
       "sub": "Walk, then hips and feet",
-      "time": "30–50 min",
+      "time": "30 to 50 min",
       "cap": "Run: none today. Walk cap: trails 2.5–3 mi",
       "blocks": [
         {
@@ -839,12 +1010,14 @@
           "items": [
             {
               "name": "Walk",
-              "dose": "20–40 min",
-              "cue": "Tall posture, even stride, land under the hips",
+              "dose": "20 to 40 min",
+              "cue": "Even stride, land under the hips",
               "sets": 1,
               "seconds": 2400,
               "perSide": false,
-              "rest": 20
+              "rest": 20,
+              "secondsMin": 1200,
+              "secondsMax": 2400
             }
           ]
         },
