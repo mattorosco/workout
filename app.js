@@ -173,7 +173,7 @@ function render() {
   app.replaceChildren(
     h("div", { class: "mast" }, [
       h("button", { type: "button", class: "directory", "data-tabs": "1", text: "Directory" }),
-      h("button", { type: "button", class: "week-btn", "data-week": "1", "aria-label": "The week", text: "The week" }),
+      h("button", { type: "button", class: "week-btn", "data-week": "1", "aria-label": "This week", text: "This week" }),
     ]),
     h("div", { class: "sheet" }, [
       h("p", { class: "phase", text: data.meta }),
@@ -222,18 +222,35 @@ function playButton(attrs) {
   return btn;
 }
 
+function capParts(cap) {
+  const text = String(cap || "");
+  const mark = "Walk cap:";
+  const idx = text.indexOf(mark);
+  if (idx < 0) return { main: text, walk: "" };
+  return {
+    main: text.slice(0, idx).replace(/[.\s]+$/, ""),
+    walk: text.slice(idx).trim(),
+  };
+}
+
 function heroKids(day) {
   const blocks = blocksFor(day).map((entry) => entry.block);
+  const cap = capParts(day.cap);
   return [
     h("div", { class: "hero-title-row" }, [
       h("h1", { class: "hero-title", text: day.name }),
-      h("p", { class: "time", text: day.time }),
-      playableBlocks(blocks, state.data).length
-        ? playButton({ "data-play": "day", "aria-label": `Play ${day.name}` })
-        : null,
+      h("div", { class: "hero-actions" }, [
+        h("p", { class: "time", text: day.time }),
+        playableBlocks(blocks, state.data).length
+          ? playButton({ "data-play": "day", "aria-label": `Play ${day.name}` })
+          : null,
+      ]),
     ]),
     h("p", { class: "hero-sub", text: day.sub }),
-    h("p", { class: "hero-cap", text: day.cap }),
+    h("div", { class: "hero-cap-wrap" }, [
+      h("p", { class: "hero-cap", text: cap.main }),
+      cap.walk ? h("p", { class: "hero-walk", text: cap.walk }) : null,
+    ]),
   ];
 }
 
@@ -258,7 +275,7 @@ function dayBlocks(day) {
 }
 
 function exerciseRow(item, key, withTarget, swapMeta) {
-  const view = rowView(item, withTarget);
+  const view = rowView(item, false);
   const copy = explain(item);
   const open = state.open.has(key);
   const tappable = Boolean(copy.body || copy.bullets.length);
@@ -279,7 +296,11 @@ function exerciseRow(item, key, withTarget, swapMeta) {
         "data-row": tappable ? key : null,
         "aria-expanded": tappable ? (open ? "true" : "false") : null,
       }, [
-        h("span", { class: "name", text: view.name }),
+        h("span", { class: "name-col" }, [
+          h("span", { class: "name", text: view.name }),
+          ...(withTarget && item.target ? [h("span", { class: "cue", text: "Target: " + item.target })] : []),
+          ...(item.cue ? [h("span", { class: "cue", text: item.cue })] : []),
+        ]),
         h("span", { class: "dose" }, [
           h("span", { class: "dose-main", text: view.doseMain }),
           h("span", { class: "dose-sub", text: view.sub || "" }),
@@ -307,7 +328,6 @@ function extra() {
       h("div", { class: "group" }, data.progression.map(ruleRow)),
     ])),
     section("glossary", "Glossary", glossaryBody()),
-    h("p", { class: "footnote", text: data.footnote }),
   ]);
 }
 
@@ -485,9 +505,9 @@ function ensureWeekSheet() {
   if (document.getElementById("week-sheet")) return;
   const sheet = h("div", { id: "week-sheet", class: "photo-sheet", hidden: true });
   const backdrop = h("button", { type: "button", class: "photo-backdrop", "data-week-close": "1", "aria-label": "Close the week" });
-  const card = h("div", { class: "photo-card week-card", role: "dialog", "aria-modal": "true", "aria-label": "The week" }, [
+  const card = h("div", { class: "photo-card week-card", role: "dialog", "aria-modal": "true", "aria-label": "This week" }, [
     h("button", { type: "button", class: "photo-close", "data-week-close": "1", text: "Close" }),
-    h("h2", { class: "sheet-title", text: "The week" }),
+    h("h2", { class: "sheet-title", text: "This week" }),
     h("div", { class: "group" }, state.data.weekTable.rows.map(tableRow)),
   ]);
   sheet.append(backdrop, card);
@@ -510,7 +530,7 @@ function closeWeek() {
 function section(id, title, body) {
   const open = state.sections.has(id);
   const chevron = h("span", { class: "disclosure", "aria-hidden": "true" });
-  chevron.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M9 6.5 15 12 9 17.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  chevron.innerHTML = '<svg viewBox="-5 0 24 24" width="24" height="24"><path d="M4 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   return h("section", { class: open ? "section is-open" : "section", "data-section-wrap": id }, [
     h("button", {
       type: "button",
@@ -590,7 +610,11 @@ function paintHero() {
   document.querySelector(".hero-title").textContent = day.name;
   const sub = document.querySelector(".hero-sub");
   if (sub) sub.textContent = day.sub;
-  document.querySelector(".hero-cap").textContent = day.cap;
+  const cap = capParts(day.cap);
+  const capEl = document.querySelector(".hero-cap");
+  if (capEl) capEl.textContent = cap.main;
+  const walk = document.querySelector(".hero-walk");
+  if (walk) walk.textContent = cap.walk;
   document.querySelector("[data-play='day']").setAttribute("aria-label", `Play ${day.name}`);
 }
 
