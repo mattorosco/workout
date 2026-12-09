@@ -57,7 +57,7 @@ test("dose parser and row display keep the prescription scannable", () => {
   );
   assert.deepEqual(
     doseColumn({ sets: 2, reps: 8, bodyweight: true }),
-    ["2 sets", "8 reps", "Bodyweight"],
+    ["2 sets", "8 reps", ""],
   );
   assert.deepEqual(
     doseColumn({ sets: 1, secondsMin: 900, secondsMax: 1200, seconds: 1200 }),

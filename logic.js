@@ -117,8 +117,10 @@ export function doseColumn(item) {
     work = formatSpan(timeLo, timeHi ?? timeLo) + (perSide ? "/side" : "");
   }
   let weight = "";
-  if (item?.bodyweight) weight = "Bodyweight";
-  else if (item?.weight) weight = String(item.weight);
+  if (item?.weight) {
+    const text = String(item.weight).trim();
+    if (text && !/^lb$/i.test(text) && !/bodyweight/i.test(text)) weight = text;
+  }
   return [setsLine, work, weight];
 }
 

@@ -161,7 +161,7 @@ button {
 .week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: 6px;
   height: auto;
   margin: 0;
   padding-bottom: 7px;
@@ -183,8 +183,8 @@ button {
 
 .day-pill {
   width: 100%;
-  max-width: 44px;
-  height: 64px;
+  max-width: none;
+  height: 78px;
   box-sizing: border-box;
   border-radius: 14px;
   border: 1.5px solid transparent;
@@ -192,14 +192,15 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
+  padding: 6px 2px;
   background: transparent;
   color: var(--ink);
 }
 
 .dow {
   height: 16px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 16px;
   letter-spacing: 0;
@@ -208,12 +209,17 @@ button {
 
 .tag {
   height: 14px;
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
   letter-spacing: 0;
   text-transform: none;
   color: var(--tertiary);
+}
+
+.day-pill .tag {
+  height: 14px;
+  color: inherit;
 }
 
 .tag {
@@ -230,7 +236,7 @@ button {
   border: 0;
   border-radius: 0;
   display: block;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 22px;
   font-variant-numeric: tabular-nums;
@@ -271,12 +277,7 @@ button {
 
 .hero-copy,
 #day-panel {
-  transition: opacity 120ms linear;
-}
-
-.hero-copy.is-fading,
-#day-panel.is-fading {
-  opacity: 0;
+  transition: none;
 }
 
 .hero-copy {
@@ -433,7 +434,7 @@ body:not(.is-complex) .time { visibility: hidden; }
   background: none;
   color: #8e8e93;
   font-size: 17px;
-  font-weight: 500;
+  font-weight: 600;
   font-style: italic;
   line-height: 22px;
   text-align: left;
@@ -622,13 +623,13 @@ body:not(.is-complex) .time { visibility: hidden; }
   right: 116px;
   top: 14px;
   bottom: auto;
-  width: 14px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   color: var(--ok);
   pointer-events: none;
 }
 
-.mark svg { display: block; width: 14px; height: 18px; }
+.mark svg { display: block; width: 20px; height: 20px; }
 
 .mark-down { color: #ff453a; }
 
@@ -932,6 +933,12 @@ body:not(.is-complex) .time { visibility: hidden; }
 }
 
 .section.is-open > .section-head .disclosure svg { transform: rotate(90deg); }
+
+.section.is-open > .section-head h2 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
 
 .subs { margin-top: 8px; }
 

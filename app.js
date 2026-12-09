@@ -33,9 +33,7 @@ const state = {
   gifs: {},
 };
 
-let fadeToken = 0;
-let fading = false;
-let pendingDay = null;
+let suppressClick = false;
 
 let audioCtx = null;
 let keeper = null;
@@ -84,18 +82,22 @@ function persistMarks() {
   return doc;
 }
 
+const THUMB_UP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
+const THUMB_DOWN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>';
+
 function thumb(direction) {
   const span = h("span", {
     class: direction === "down" ? "mark mark-down" : "mark mark-up",
     "aria-label": direction === "down" ? "Disliked" : "Liked",
   });
-  span.innerHTML = `<svg viewBox="0 0 14 18" width="14" height="18" aria-hidden="true"${direction === "down" ? ' style="transform:scaleY(-1)"' : ""}><path d="M4.6 9.2V5.4a1.5 1.5 0 0 1 2.6-1L9.6 6.8h2.2a1.5 1.5 0 0 1 1.5 1.7l-.6 4.6a1.5 1.5 0 0 1-1.5 1.3H6.2a1.6 1.6 0 0 1-1.6-1.6V9.2zM4.6 9.2H2.8A1.3 1.3 0 0 0 1.5 10.5v2.4A1.3 1.3 0 0 0 2.8 14.2h1.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  span.innerHTML = direction === "down" ? THUMB_DOWN : THUMB_UP;
   return span;
 }
 
 function paintMark(row, value) {
   row.querySelector(".mark")?.remove();
-  if (value === "up" || value === "down") (row.querySelector(".row-line") || row).append(thumb(value));
+  if (!row.classList.contains("is-open")) return;
+  if (value === "up" || value === "down") row.append(thumb(value));
 }
 
 function setMark(name, direction) {
@@ -209,8 +211,8 @@ function weekStrip() {
       h("span", { class: "day-pill" }, [
         h("span", { class: "dow", text: day.short }),
         h("span", { class: "num", text: String(day.date) }),
+        h("span", { class: "tag", text: day.tag }),
       ]),
-      h("span", { class: "tag", text: day.tag }),
     ]);
   }));
 }
@@ -663,39 +665,11 @@ function paintDay() {
 }
 
 function selectDay(index) {
-  if (pendingDay == null && index === state.sel) return;
-  pendingDay = index;
-  paintSelection(index);
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const copy = document.querySelector(".hero-copy");
-  const panel = document.getElementById("day-panel");
-  if (reduce) {
-    commitDay();
-    return;
-  }
-  if (fading) return;
-  fading = true;
-  copy.classList.add("is-fading");
-  panel.classList.add("is-fading");
-  const token = ++fadeToken;
-  window.setTimeout(() => {
-    if (token !== fadeToken) return;
-    commitDay();
-    fading = false;
-    requestAnimationFrame(() => {
-      copy.classList.remove("is-fading");
-      panel.classList.remove("is-fading");
-    });
-  }, 120);
-}
-
-function commitDay() {
-  const next = pendingDay;
-  pendingDay = null;
-  if (next == null || next === state.sel) return;
-  state.sel = next;
+  if (!state.data || index === state.sel || index < 0 || index >= state.data.days.length) return;
+  state.sel = index;
   state.open.clear();
   state.heroWarm = false;
+  paintSelection(index);
   paintHero();
   paintDay();
 }
@@ -711,6 +685,7 @@ function toggleRow(key) {
     const open = Boolean(rowKey && state.open.has(rowKey));
     row.classList.toggle("is-open", open);
     if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    paintMark(row, state.marks[row.dataset.name]);
   });
 }
 
@@ -736,7 +711,41 @@ function toggleSub(id) {
   });
 }
 
+function attachDaySwipe() {
+  let sx = 0;
+  let sy = 0;
+  let tracking = false;
+  app.addEventListener("pointerdown", (event) => {
+    if (event.button > 0 || event.target.closest(".row.is-open, .photo-sheet, .player")) {
+      tracking = false;
+      return;
+    }
+    tracking = true;
+    sx = event.clientX;
+    sy = event.clientY;
+  });
+  const finish = (event) => {
+    if (!tracking) return;
+    tracking = false;
+    const dx = event.clientX - sx;
+    const dy = event.clientY - sy;
+    if (Math.abs(dx) < 50 || Math.abs(dx) <= Math.abs(dy) * 1.5) return;
+    suppressClick = true;
+    selectDay(state.sel + (dx < 0 ? 1 : -1));
+  };
+  app.addEventListener("pointerup", finish);
+  app.addEventListener("pointercancel", () => { tracking = false; });
+}
+
+attachDaySwipe();
+
 app.addEventListener("click", (event) => {
+  if (suppressClick) {
+    suppressClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+    return;
+  }
   if (event.target.closest("[data-photo], [data-photo-close], [data-swap]")) return;
   const swiped = event.target.closest(".row");
   if (swiped && swiped.dataset.swiped === "1") {
