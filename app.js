@@ -24,7 +24,7 @@ const state = {
   mode: "Simple",
   open: new Set(),
   sections: new Set(),
-  warm: "Hip + foot",
+  warm: "Hips and feet",
   lift: "Strength A",
   marks: {},
   images: {},
@@ -418,7 +418,7 @@ function tableRow(cols) {
 function warmBody() {
   return h("div", {}, [
     h("div", { class: "segment", role: "group", "aria-label": "Warm-up" }, [
-      h("button", { type: "button", "data-warm": "Hip + foot", "aria-pressed": state.warm === "Hip + foot" ? "true" : "false", text: "Hip + foot" }),
+      h("button", { type: "button", "data-warm": "Hips and feet", "aria-pressed": state.warm === "Hips and feet" ? "true" : "false", text: "Hips and feet" }),
       h("button", { type: "button", "data-warm": "Run prep", "aria-pressed": state.warm === "Run prep" ? "true" : "false", text: "Run prep" }),
     ]),
     h("div", { class: "group", id: "warm-list" }, warmItems()),
@@ -426,7 +426,7 @@ function warmBody() {
 }
 
 function warmItems() {
-  const block = state.warm === "Hip + foot" ? state.data.shared.mini : state.data.shared.runPrep;
+  const block = state.warm === "Hips and feet" ? state.data.shared.mini : state.data.shared.runPrep;
   return block.items.map((item, i) => exerciseRow(item, `warm-${state.warm}-${i}`, false));
 }
 
