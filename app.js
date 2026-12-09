@@ -1,32 +1,32 @@
 import {
+  buildGlossary,
   buildSteps,
   formatClock,
   infoFor,
   isoInTimeZone,
   isPlayableBlock,
-  loadMode,
   playableBlocks,
   presentRow,
-  saveMode,
+  resolveBlock,
   selectIndex,
-  visibleBlocks,
+  withSwaps,
 } from "./logic.js";
 
 const app = document.getElementById("app");
 const playerEl = document.getElementById("player");
 
 const MARK_KEY = "workout-marks";
+const SWAP_KEY = "workout-swaps";
 
 const state = {
   data: null,
   view: null,
   sel: 0,
-  mode: "Simple",
   open: new Set(),
   sections: new Set(),
-  warm: "Hips and feet",
   lift: "Strength A",
   marks: {},
+  swaps: {},
   images: {},
 };
 
@@ -52,10 +52,6 @@ function h(tag, attrs = {}, kids = []) {
     node.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
   }
   return node;
-}
-
-function complex() {
-  return state.mode === "Complex";
 }
 
 function explain(item) {
@@ -171,21 +167,17 @@ function rowView(item, withTarget) {
 }
 
 function render() {
-  document.body.classList.toggle("is-complex", complex());
+  document.body.classList.add("is-complex");
   const data = state.data;
   const day = data.days[state.sel];
   app.replaceChildren(
     h("div", { class: "mast" }, [
-      h("div", { class: "segment modes", role: "group", "aria-label": "Detail" }, [
-        modeButton("Simple"),
-        modeButton("Complex"),
-        h("button", { type: "button", "data-tabs": "1", "aria-pressed": "false", text: "Tabs" }),
-      ]),
-      chatLink(),
+      h("button", { type: "button", class: "directory", "data-tabs": "1", text: "Directory" }),
+      h("button", { type: "button", class: "week-btn", "data-week": "1", "aria-label": "The week", text: "The week" }),
     ]),
     h("div", { class: "sheet" }, [
+      h("p", { class: "phase", text: data.meta }),
       weekStrip(),
-      complex() ? h("p", { class: "phase", text: data.meta }) : null,
       h("div", { class: "hero-copy" }, heroKids(day)),
       h("div", { id: "day-panel" }, dayBlocks(day)),
       extra(),
@@ -193,23 +185,11 @@ function render() {
   );
 }
 
-function chatLink() {
-  const link = h("a", {
-    class: "chat",
-    href: "grokbot://app/v1/agent?id=c831abef-95ef-4063-9fda-fbdac4b69c5d",
-    "aria-label": "Message trainer",
-  });
-  link.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5.2 6.4h13.6a1.6 1.6 0 0 1 1.6 1.6v7.4a1.6 1.6 0 0 1-1.6 1.6H11l-4.4 3.4v-3.4H5.2a1.6 1.6 0 0 1-1.6-1.6V8a1.6 1.6 0 0 1 1.6-1.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-  return link;
-}
-
-function modeButton(mode) {
-  return h("button", {
-    type: "button",
-    "data-mode": mode,
-    "aria-pressed": state.mode === mode ? "true" : "false",
-    text: mode,
-  });
+function blocksFor(day) {
+  return (day?.blocks || []).map((entry, index) => ({
+    index,
+    block: withSwaps(resolveBlock(entry, state.data), state.swaps?.[day.iso]?.[String(index)]),
+  }));
 }
 
 function weekStrip() {
@@ -243,26 +223,26 @@ function playButton(attrs) {
 }
 
 function heroKids(day) {
+  const blocks = blocksFor(day).map((entry) => entry.block);
   return [
-    complex() ? h("div", { class: "hero-top" }, [
-      h("p", { class: "time", text: day.time }),
-    ]) : null,
     h("div", { class: "hero-title-row" }, [
       h("h1", { class: "hero-title", text: day.name }),
-      playableBlocks(visibleBlocks(day, complex(), state.data), state.data).length
+      h("p", { class: "time", text: day.time }),
+      playableBlocks(blocks, state.data).length
         ? playButton({ "data-play": "day", "aria-label": `Play ${day.name}` })
         : null,
     ]),
-    complex() ? h("p", { class: "hero-sub", text: day.sub }) : null,
+    h("p", { class: "hero-sub", text: day.sub }),
     h("p", { class: "hero-cap", text: day.cap }),
   ];
 }
 
 function dayBlocks(day) {
-  const blocks = visibleBlocks(day, complex(), state.data);
-  return blocks.map((block, bi) => {
-    const note = complex() ? (block.note || "") : null;
+  const entries = blocksFor(day);
+  return entries.map(({ index, block }, bi) => {
+    const eye = `Block ${bi + 1} of ${entries.length}${block.kicker ? " · " + block.kicker : ""}`;
     return h("section", { class: "block" }, [
+      h("p", { class: "block-kicker", text: eye }),
       h("div", { class: "block-head" }, [
         h("div", { class: "title-with-play" }, [
           h("h2", { text: block.heading }),
@@ -271,13 +251,13 @@ function dayBlocks(day) {
             : null,
         ]),
       ]),
-      note != null ? h("p", { class: "block-note", text: note }) : null,
-      h("div", { class: "group" }, (block.items || []).map((item, ii) => exerciseRow(item, `${state.sel}-${bi}-${ii}`, false))),
+      block.note ? h("p", { class: "block-note", text: block.note }) : null,
+      h("div", { class: "group" }, (block.items || []).map((item, ii) => exerciseRow(item, `${state.sel}-${bi}-${ii}`, false, { iso: day.iso, block: index, item: ii }))),
     ]);
   });
 }
 
-function exerciseRow(item, key, withTarget) {
+function exerciseRow(item, key, withTarget, swapMeta) {
   const view = rowView(item, withTarget);
   const copy = explain(item);
   const open = state.open.has(key);
@@ -289,7 +269,7 @@ function exerciseRow(item, key, withTarget) {
       : (copy.body ? h("p", { text: copy.body }) : null),
   ]);
   const row = h("div", {
-    class: (open ? "row is-open" : "row") + (photo ? " has-photo" : ""),
+    class: (open ? "row is-open" : "row") + (photo ? " has-photo" : "") + (swapMeta ? " has-swap" : ""),
     "data-name": view.name,
   }, [
     h("div", { class: "row-body" }, [
@@ -310,6 +290,7 @@ function exerciseRow(item, key, withTarget) {
       ]),
     ]),
     photo ? photoButton(view.name, photo) : null,
+    swapMeta ? swapButton(swapMeta) : null,
   ]);
   paintMark(row, state.marks[view.name]);
   attachSwipe(row);
@@ -319,13 +300,22 @@ function exerciseRow(item, key, withTarget) {
 function extra() {
   const data = state.data;
   return h("div", { class: "refs", id: "extra" }, [
-    section("rules", "Runs and walks", h("div", { class: "group" }, data.rules.map(ruleRow))),
     section("warm", "Warm-ups", warmBody()),
     section("lift", "Strength doses", liftBody()),
-    section("progress", "Progression", h("div", { class: "group" }, data.progression.map(ruleRow))),
-    section("week", "The week", h("div", { class: "group" }, data.weekTable.rows.map(tableRow))),
+    section("plan", "Runs, walks, and progression", h("div", {}, [
+      h("div", { class: "group" }, data.rules.map(ruleRow)),
+      h("div", { class: "group" }, data.progression.map(ruleRow)),
+    ])),
+    section("glossary", "Glossary", glossaryBody()),
     h("p", { class: "footnote", text: data.footnote }),
   ]);
+}
+
+function glossaryBody() {
+  return h("div", {}, buildGlossary(state.data).map((group, gi) => h("div", { class: "routine" }, [
+    h("h3", { class: "gloss-label", text: group.heading }),
+    h("div", { class: "group" }, group.items.map((item, i) => exerciseRow(item, `gloss-${gi}-${i}`, false))),
+  ])));
 }
 
 function photoButton(name, file) {
@@ -378,6 +368,145 @@ function closePhoto() {
   img.removeAttribute("src");
 }
 
+function loadSwaps() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SWAP_KEY) || "null");
+    if (raw && raw.days && typeof raw.days === "object") return raw.days;
+  } catch {
+    // Ignore a bad or blocked store and start with the planned week.
+  }
+  return {};
+}
+
+function persistSwaps() {
+  try { localStorage.setItem(SWAP_KEY, JSON.stringify({ version: 1, source: SWAP_KEY, days: state.swaps })); } catch { /* private mode */ }
+}
+
+function swapButton(meta) {
+  const btn = h("button", {
+    type: "button",
+    class: "swap",
+    "data-swap": "1",
+    "aria-label": "Swap exercise",
+  });
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  btn.addEventListener("pointerdown", (event) => event.stopPropagation());
+  btn.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    openSwap(meta);
+  });
+  return btn;
+}
+
+let swapTarget = null;
+
+function originalItem(iso, blockIndex, itemIndex) {
+  const day = state.data.days.find((entry) => entry.iso === iso);
+  const block = resolveBlock(day?.blocks?.[blockIndex], state.data);
+  return block?.items?.[itemIndex] || null;
+}
+
+function ensureSwapSheet() {
+  if (document.getElementById("swap-sheet")) return;
+  const sheet = h("div", { id: "swap-sheet", class: "photo-sheet", hidden: true });
+  const backdrop = h("button", { type: "button", class: "photo-backdrop", "data-swap-close": "1", "aria-label": "Close swap" });
+  const card = h("div", { class: "photo-card swap-card", role: "dialog", "aria-modal": "true", "aria-label": "Swap exercise" });
+  sheet.append(backdrop, card);
+  sheet.addEventListener("click", (event) => {
+    if (event.target.closest("[data-swap-close]")) closeSwap();
+    else if (event.target.closest("[data-revert]")) chooseSwap("");
+    else {
+      const pick = event.target.closest("[data-pick]");
+      if (pick) chooseSwap(pick.dataset.pick);
+    }
+  });
+  document.body.append(sheet);
+}
+
+function openSwap(meta) {
+  ensureSwapSheet();
+  swapTarget = meta;
+  const current = state.swaps?.[meta.iso]?.[String(meta.block)]?.[String(meta.item)];
+  const original = originalItem(meta.iso, meta.block, meta.item);
+  const kids = [
+    h("button", { type: "button", class: "photo-close", "data-swap-close": "1", text: "Close" }),
+    h("h2", { class: "sheet-title", text: "Swap exercise" }),
+  ];
+  if (current && original) {
+    kids.push(h("button", { type: "button", class: "pick", "data-revert": "1" }, [
+      h("span", { text: "Original" }),
+      h("small", { text: String(original.name || "").split(" · ")[0] }),
+    ]));
+  }
+  for (const group of buildGlossary(state.data)) {
+    kids.push(h("h3", { class: "gloss-label", text: group.heading }));
+    for (const item of group.items) {
+      kids.push(h("button", {
+        type: "button",
+        class: current && current.name === item.name ? "pick is-on" : "pick",
+        "data-pick": item.name,
+      }, [
+        h("span", { text: item.name }),
+        item.dose ? h("small", { text: String(item.dose).split(" · ")[0] }) : null,
+      ]));
+    }
+  }
+  document.querySelector("#swap-sheet .swap-card").replaceChildren(...kids);
+  document.getElementById("swap-sheet").hidden = false;
+}
+
+function chooseSwap(name) {
+  if (!swapTarget) return;
+  const { iso, block, item } = swapTarget;
+  if (!state.swaps[iso]) state.swaps[iso] = {};
+  const blockKey = String(block);
+  const itemKey = String(item);
+  if (!state.swaps[iso][blockKey]) state.swaps[iso][blockKey] = {};
+  if (!name) delete state.swaps[iso][blockKey][itemKey];
+  else {
+    const found = buildGlossary(state.data).flatMap((group) => group.items).find((entry) => entry.name === name);
+    if (found) state.swaps[iso][blockKey][itemKey] = { ...found };
+  }
+  persistSwaps();
+  closeSwap();
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+}
+
+function closeSwap() {
+  const sheet = document.getElementById("swap-sheet");
+  if (sheet) sheet.hidden = true;
+  swapTarget = null;
+}
+
+function ensureWeekSheet() {
+  if (document.getElementById("week-sheet")) return;
+  const sheet = h("div", { id: "week-sheet", class: "photo-sheet", hidden: true });
+  const backdrop = h("button", { type: "button", class: "photo-backdrop", "data-week-close": "1", "aria-label": "Close the week" });
+  const card = h("div", { class: "photo-card week-card", role: "dialog", "aria-modal": "true", "aria-label": "The week" }, [
+    h("button", { type: "button", class: "photo-close", "data-week-close": "1", text: "Close" }),
+    h("h2", { class: "sheet-title", text: "The week" }),
+    h("div", { class: "group" }, state.data.weekTable.rows.map(tableRow)),
+  ]);
+  sheet.append(backdrop, card);
+  sheet.addEventListener("click", (event) => {
+    if (event.target.closest("[data-week-close]")) closeWeek();
+  });
+  document.body.append(sheet);
+}
+
+function openWeek() {
+  ensureWeekSheet();
+  document.getElementById("week-sheet").hidden = false;
+}
+
+function closeWeek() {
+  const sheet = document.getElementById("week-sheet");
+  if (sheet) sheet.hidden = true;
+}
+
 function section(id, title, body) {
   const open = state.sections.has(id);
   const chevron = h("span", { class: "disclosure", "aria-hidden": "true" });
@@ -415,19 +544,20 @@ function tableRow(cols) {
   ]);
 }
 
-function warmBody() {
-  return h("div", {}, [
-    h("div", { class: "segment", role: "group", "aria-label": "Warm-up" }, [
-      h("button", { type: "button", "data-warm": "Hips and feet", "aria-pressed": state.warm === "Hips and feet" ? "true" : "false", text: "Hips and feet" }),
-      h("button", { type: "button", "data-warm": "Run prep", "aria-pressed": state.warm === "Run prep" ? "true" : "false", text: "Run prep" }),
-    ]),
-    h("div", { class: "group", id: "warm-list" }, warmItems()),
+function routineGroup(title, block, prefix) {
+  return h("div", { class: "routine" }, [
+    h("h3", { class: "gloss-label", text: title }),
+    h("div", { class: "group" }, (block?.items || []).map((item, i) => exerciseRow(item, `${prefix}-${i}`, false))),
   ]);
 }
 
-function warmItems() {
-  const block = state.warm === "Hips and feet" ? state.data.shared.mini : state.data.shared.runPrep;
-  return block.items.map((item, i) => exerciseRow(item, `warm-${state.warm}-${i}`, false));
+function warmBody() {
+  const shared = state.data.shared;
+  return h("div", {}, [
+    routineGroup("Run prep", shared.runPrep, "warm-prep"),
+    routineGroup("Serratus", shared.scap, "warm-serratus"),
+    routineGroup("Hips and feet", shared.mini, "warm-hips"),
+  ]);
 }
 
 function liftBody() {
@@ -506,19 +636,6 @@ function commitDay() {
   paintDay();
 }
 
-function setMode(mode) {
-  if (mode !== "Simple" && mode !== "Complex") return;
-  if (mode === state.mode) return;
-  fadeToken += 1;
-  fading = false;
-  pendingDay = null;
-  state.mode = mode;
-  saveMode(localStorage, mode);
-  const y = window.scrollY;
-  render();
-  window.scrollTo(0, y);
-}
-
 function toggleRow(key) {
   if (!key) return;
   const willOpen = !state.open.has(key);
@@ -534,22 +651,15 @@ function toggleRow(key) {
 }
 
 function toggleSection(id) {
-  if (state.sections.has(id)) state.sections.delete(id);
-  else state.sections.add(id);
-  const open = state.sections.has(id);
-  const wrap = document.querySelector(`[data-section-wrap="${id}"]`);
-  if (!wrap) return;
-  wrap.classList.toggle("is-open", open);
-  const head = wrap.querySelector(".section-head");
-  head.setAttribute("aria-expanded", open ? "true" : "false");
-}
-
-function paintWarm() {
-  document.querySelectorAll("[data-warm]").forEach((btn) => {
-    btn.setAttribute("aria-pressed", btn.dataset.warm === state.warm ? "true" : "false");
+  const willOpen = !state.sections.has(id);
+  state.sections.clear();
+  if (willOpen) state.sections.add(id);
+  document.querySelectorAll("[data-section-wrap]").forEach((wrap) => {
+    const open = state.sections.has(wrap.dataset.sectionWrap);
+    wrap.classList.toggle("is-open", open);
+    const head = wrap.querySelector(".section-head");
+    if (head) head.setAttribute("aria-expanded", open ? "true" : "false");
   });
-  const list = document.getElementById("warm-list");
-  if (list) list.replaceChildren(...warmItems());
 }
 
 function paintLift() {
@@ -561,7 +671,8 @@ function paintLift() {
 }
 
 app.addEventListener("click", (event) => {
-  if (event.target.closest("[data-photo], [data-photo-close]")) return;
+  if (event.target.closest("[data-photo], [data-photo-close], [data-swap]")) return;
+  if (event.target.closest("[data-week]")) { openWeek(); return; }
   const swiped = event.target.closest(".row");
   if (swiped && swiped.dataset.swiped === "1") {
     swiped.dataset.swiped = "";
@@ -573,16 +684,12 @@ app.addEventListener("click", (event) => {
     document.getElementById("extra")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     return;
   }
-  const mode = event.target.closest("[data-mode]");
-  if (mode) { setMode(mode.dataset.mode); return; }
   const day = event.target.closest("[data-day]");
   if (day) { selectDay(Number(day.dataset.day)); return; }
   const play = event.target.closest("[data-play]");
   if (play) { startPlay(play.dataset.play); return; }
   const section = event.target.closest("[data-section]");
   if (section && event.target.closest(".section-head")) { toggleSection(section.dataset.section); return; }
-  const warm = event.target.closest("[data-warm]");
-  if (warm) { state.warm = warm.dataset.warm; paintWarm(); return; }
   const lift = event.target.closest("[data-lift]");
   if (lift) { state.lift = lift.dataset.lift; paintLift(); return; }
   const row = event.target.closest("[data-row]");
@@ -617,8 +724,8 @@ async function boot() {
   }
   state.view = selectIndex(isoInTimeZone(new Date()), state.data);
   state.sel = state.view.sel;
-  state.mode = loadMode(localStorage);
   state.marks = loadMarks();
+  state.swaps = loadSwaps();
   persistMarks();
   render();
 }
@@ -734,7 +841,7 @@ function speak(text, ondone) {
 }
 
 function startPlay(which) {
-  const blocks = visibleBlocks(state.data.days[state.sel], complex(), state.data);
+  const blocks = blocksFor(state.data.days[state.sel]).map((entry) => entry.block);
   const chosen = which === "day"
     ? playableBlocks(blocks, state.data)
     : [blocks[Number(which)]].filter((block) => block && isPlayableBlock(block, state.data));

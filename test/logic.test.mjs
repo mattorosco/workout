@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
+  buildGlossary,
   buildSteps,
   eyebrow,
   infoFor,
@@ -13,6 +14,7 @@ import {
   selectIndex,
   playableBlocks,
   visibleBlocks,
+  withSwaps,
   workSpeech,
 } from "../logic.js";
 
@@ -178,4 +180,29 @@ test("run prep expands inside the warm-up when playing", () => {
   const titles = steps.filter((s) => s.type === "intro").map((s) => s.title);
   assert.deepEqual(titles.slice(0, 3), ["Glute bridges", "Single-leg calf raises", "Leg swings, front-back and side-side"]);
   assert.equal(steps.some((s) => s.title === "Run prep routine" && s.type === "work"), false);
+});
+
+test("glossary lists every exercise once, grouped by type", () => {
+  const groups = buildGlossary(data);
+  const names = groups.flatMap((group) => group.items.map((item) => item.name));
+  assert.equal(new Set(names).size, names.length);
+  const find = (name) => groups.find((group) => group.items.some((item) => item.name === name))?.heading;
+  assert.equal(find("Dips"), "Push");
+  assert.equal(find("Bent-over row"), "Pull");
+  assert.equal(find("Goblet squat"), "Legs");
+  assert.equal(find("Single-leg calf raise, straight knee"), "Legs");
+  assert.equal(find("Tibialis raise at a wall"), "Hips and feet");
+  assert.equal(find("Push-up plus"), "Serratus/shoulder");
+  assert.equal(find("Suitcase carry"), "Core/carry");
+  assert.equal(find("Run"), "Conditioning");
+  assert.equal(find("Walk"), "Conditioning");
+  assert.ok(groups.every((group) => group.items.length));
+});
+
+test("a swap replaces that step and keeps the glossary dose", () => {
+  const block = data.shared.push;
+  const next = withSwaps(block, { 0: { name: "Pull-ups", dose: "2 × 6–10 · bodyweight", sets: 2, reps: 6, kind: "work" } });
+  assert.equal(next.items[0].name, "Pull-ups");
+  assert.equal(next.items[1].name, block.items[1].name);
+  assert.equal(block.items[0].name, "Dips");
 });

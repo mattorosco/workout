@@ -539,3 +539,100 @@ export function saveMode(storage, mode) {
     // Private mode and embedded webviews can throw. The choice still lasts this visit.
   }
 }
+
+export const GLOSSARY_GROUPS = [
+  "Push",
+  "Pull",
+  "Legs",
+  "Hips and feet",
+  "Serratus/shoulder",
+  "Core/carry",
+  "Conditioning",
+];
+
+function glossaryGroup(name, block) {
+  const heading = String(block?.heading || "");
+  const kind = String(block?.kind || "");
+  if (/carry/i.test(name)) return "Core/carry";
+  if (/^(run|walk)$/i.test(name) || /brisk walk/i.test(name) || kind === "run" || kind === "walk") return "Conditioning";
+  if (/serratus|push-up plus/i.test(name) || /serratus/i.test(heading)) return "Serratus/shoulder";
+  if (kind === "push" || heading === "Push") return "Push";
+  if (kind === "pull" || heading === "Pull") return "Pull";
+  if (kind === "strength" || /strength/i.test(heading)) return "Legs";
+  if (/hips/i.test(heading) || kind === "mini" || kind === "warmup") return "Hips and feet";
+  return "Conditioning";
+}
+
+function itemScore(item) {
+  let score = 0;
+  if (item.sets) score += 1;
+  if (item.reps || item.seconds) score += 2;
+  if (item.dose) score += 1;
+  return score;
+}
+
+export function canonicalItem(item) {
+  const name = String(item?.name || "").split(" · ")[0].trim();
+  const next = {
+    name,
+    dose: item?.dose || "",
+    cue: item?.cue || "",
+    kind: item?.kind === "cue" ? "cue" : "work",
+  };
+  for (const key of ["sets", "reps", "seconds", "perSide", "eachWay", "rest", "secPerRep", "unit", "setLabels", "target"]) {
+    if (item?.[key] != null) next[key] = item[key];
+  }
+  return next;
+}
+
+export function buildGlossary(data) {
+  const byName = new Map();
+  const consider = (item, block) => {
+    if (!item || item.kind === "expand" || !item.name) return;
+    const name = String(item.name).split(" · ")[0].trim();
+    const group = glossaryGroup(name, block);
+    const score = itemScore(item);
+    const prev = byName.get(name);
+    if (!prev) {
+      byName.set(name, { groups: [group], score, item: canonicalItem(item) });
+      return;
+    }
+    prev.groups.push(group);
+    if (score > prev.score) {
+      prev.score = score;
+      prev.item = canonicalItem(item);
+    }
+  };
+  for (const block of Object.values(data?.shared || {})) {
+    for (const item of block.items || []) consider(item, block);
+  }
+  for (const day of data?.days || []) {
+    for (const entry of day.blocks || []) {
+      const block = entry.use ? data.shared?.[entry.use] : entry;
+      if (!block) continue;
+      for (const item of entry.use ? [] : (block.items || [])) consider(item, block);
+    }
+  }
+  const grouped = new Map(GLOSSARY_GROUPS.map((heading) => [heading, []]));
+  for (const entry of byName.values()) {
+    const group = entry.groups
+      .slice()
+      .sort((a, b) => GLOSSARY_GROUPS.indexOf(a) - GLOSSARY_GROUPS.indexOf(b))[0];
+    grouped.get(group)?.push(entry.item);
+  }
+  return GLOSSARY_GROUPS
+    .map((heading) => ({
+      heading,
+      items: (grouped.get(heading) || []).slice().sort((a, b) => a.name.localeCompare(b.name)),
+    }))
+    .filter((group) => group.items.length);
+}
+
+export function withSwaps(block, swaps) {
+  if (!block || !swaps) return block;
+  const items = (block.items || []).map((item, index) => {
+    const swap = swaps[index] ?? swaps[String(index)];
+    return swap ? { ...swap } : item;
+  });
+  return { ...block, items };
+}

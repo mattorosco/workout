@@ -1,43 +1,24 @@
-/* iOS Health / Fitness / Settings. Sizes in the day header are fixed so
-   switching days never moves the week strip, title, or list start. */
+/* Dark training page. Day-header sizes stay fixed so switching days
+   never moves the week strip, title, or list start. */
 
 :root {
-  color-scheme: light;
-  --bg: #f2f2f7;
-  --group: #ffffff;
-  --ink: #000000;
-  --secondary: #636366;
-  --accent: #0058c8;
-  --fill: rgba(120, 120, 128, 0.16);
-  --track: rgba(118, 118, 128, 0.16);
-  --thumb: #ffffff;
-  --sep: rgba(60, 60, 67, 0.18);
-  --ok: #1b7f34;
-  --ok-bg: rgba(52, 199, 89, 0.16);
-  --warn: #9a4d00;
-  --warn-bg: rgba(255, 149, 0, 0.18);
-  --shadow: 0 1px 1px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  color-scheme: dark;
+  --bg: #000000;
+  --group: #1c1c1e;
+  --ink: #ffffff;
+  --secondary: #aeaeb2;
+  --tertiary: #8e8e93;
+  --accent: #0a84ff;
+  --fill: rgba(120, 120, 128, 0.28);
+  --track: rgba(118, 118, 128, 0.36);
+  --thumb: #3a3a3c;
+  --sep: rgba(255, 255, 255, 0.12);
+  --ok: #30d158;
+  --ok-bg: rgba(48, 209, 88, 0.18);
+  --warn: #ff9f0a;
+  --warn-bg: rgba(255, 159, 10, 0.18);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --bg: #000000;
-    --group: #1c1c1e;
-    --ink: #ffffff;
-    --secondary: #aeaeb2;
-    --accent: #409cff;
-    --fill: rgba(120, 120, 128, 0.28);
-    --track: rgba(118, 118, 128, 0.36);
-    --thumb: #636366;
-    --sep: rgba(84, 84, 88, 0.65);
-    --ok: #30d158;
-    --ok-bg: rgba(48, 209, 88, 0.18);
-    --warn: #ff9f0a;
-    --warn-bg: rgba(255, 159, 10, 0.18);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  }
 }
 
 * { box-sizing: border-box; }
@@ -109,6 +90,32 @@ button {
     max(14px, env(safe-area-inset-left));
 }
 
+.directory,
+.week-btn {
+  flex: none;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.directory {
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.week-btn {
+  margin-left: auto;
+  color: var(--secondary);
+}
+
+.directory:active,
+.week-btn:active { opacity: 0.55; }
+
 .segment {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -118,26 +125,6 @@ button {
   border-radius: 8px;
   background: var(--track);
 }
-
-.mast .segment { flex: 1; min-width: 0; }
-
-.chat {
-  position: relative;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  display: grid;
-  place-items: center;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.chat svg { display: block; }
-
-.chat:active { opacity: 0.55; }
-
-.segment.modes { grid-template-columns: 1fr 1fr 1fr; }
 
 .segment button {
   border: 0;
@@ -157,17 +144,18 @@ button {
 .week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  height: 95px;
+  gap: 4px;
+  height: 78px;
   margin: 0 0 7px;
 }
 
 .week button {
-  height: 95px;
+  height: 78px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 2px 0 0;
+  gap: 5px;
+  padding: 0;
   border: 0;
   background: none;
   min-width: 0;
@@ -181,7 +169,9 @@ button {
   font-size: 11px;
   font-weight: 600;
   line-height: 14px;
-  color: var(--secondary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tertiary);
 }
 
 .tag {
@@ -196,29 +186,30 @@ button {
   width: 32px;
   height: 32px;
   border-radius: 50%;
+  border: 1.5px solid transparent;
   display: grid;
   place-items: center;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
-  line-height: 19px;
+  line-height: 32px;
   font-variant-numeric: tabular-nums;
   background: transparent;
   color: var(--ink);
 }
 
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: transparent;
-}
+.dot { display: none; }
 
-.week button.is-today .dot { background: var(--accent); }
-.week button.is-today:not(.is-selected) .num { color: var(--accent); }
-.week button.is-selected .num { background: var(--ink); color: var(--bg); }
-.week button.is-past:not(.is-selected) .num,
-.week button.is-past:not(.is-selected) .dow,
-.week button.is-past:not(.is-selected) .tag { color: var(--secondary); }
+.week button.is-selected .dow { color: var(--ink); }
+.week button.is-today:not(.is-selected) .num {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.week button.is-selected .num {
+  background: var(--accent);
+  border-color: transparent;
+  color: #ffffff;
+}
+.week button.is-past:not(.is-selected) { opacity: 0.5; }
 
 .num,
 .dow,
@@ -229,10 +220,10 @@ button {
 
 .phase {
   height: 18px;
-  margin: 0 14px 4px;
-  font-size: 13px;
+  margin: 0 0 14px;
+  font-size: 12px;
   line-height: 18px;
-  color: var(--secondary);
+  color: var(--tertiary);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -250,10 +241,10 @@ button {
 
 .hero-copy {
   background: var(--group);
-  border: 0.5px solid var(--sep);
-  border-radius: 11px;
-  padding: 10px 16px 12px;
-  margin-top: 4px;
+  border: 1px solid var(--sep);
+  border-radius: 14px;
+  padding: 21px 18px;
+  margin-top: 21px;
 }
 
 .hero-top {
@@ -280,16 +271,19 @@ button {
 .eyebrow.is-today { color: var(--accent); }
 
 .time {
-  width: 84px;
+  width: auto;
+  max-width: 96px;
   flex: none;
   margin: 0;
   text-align: right;
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 18px;
   color: var(--secondary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hero-top .time { margin-left: auto; }
@@ -347,7 +341,7 @@ body:not(.is-complex) .time { visibility: hidden; }
   font-size: 30px;
   font-weight: 700;
   line-height: 36px;
-  letter-spacing: -0.4px;
+  letter-spacing: -0.022em;
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -355,11 +349,11 @@ body:not(.is-complex) .time { visibility: hidden; }
 }
 
 .hero-sub {
-  height: 38px;
+  height: 46px;
   margin: 4px 0 0;
   font-size: 15px;
   font-weight: 400;
-  line-height: 19px;
+  line-height: 23px;
   color: var(--secondary);
   overflow: hidden;
   display: -webkit-box;
@@ -368,11 +362,11 @@ body:not(.is-complex) .time { visibility: hidden; }
 }
 
 .hero-cap {
-  height: 76px;
-  margin: 4px 0 0;
+  height: 63px;
+  margin: 8px 0 0;
   font-size: 15px;
-  font-weight: 400;
-  line-height: 19px;
+  font-weight: 600;
+  line-height: 21px;
   color: var(--ink);
   overflow: hidden;
   display: -webkit-box;
@@ -381,6 +375,19 @@ body:not(.is-complex) .time { visibility: hidden; }
 }
 
 .block { margin-top: 25px; }
+
+.block-kicker {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tertiary);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 
 .block-head {
   height: 39px;
@@ -476,9 +483,9 @@ body:not(.is-complex) .time { visibility: hidden; }
   flex: 1;
   min-width: 0;
   font-size: 17px;
-  font-weight: 400;
-  line-height: 21px;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  line-height: 23px;
+  letter-spacing: -0.01em;
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -512,11 +519,11 @@ body:not(.is-complex) .time { visibility: hidden; }
 
 .dose-sub {
   display: block;
-  height: 16px;
+  height: 18px;
   max-width: 100%;
   font-size: 12px;
   font-weight: 400;
-  line-height: 16px;
+  line-height: 18px;
   color: var(--secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -535,13 +542,11 @@ body:not(.is-complex) .time { visibility: hidden; }
 
 .mark svg { display: block; width: 14px; height: 18px; }
 
-.mark-down { color: #ff3b30; }
-
-@media (prefers-color-scheme: dark) {
-  .mark-down { color: #ff453a; }
-}
+.mark-down { color: #ff453a; }
 
 .row.is-open.has-photo .mark { right: 63px; }
+.row.is-open.has-swap:not(.has-photo) .mark { right: 63px; }
+.row.is-open.has-swap.has-photo .mark { right: 140px; }
 
 .pic {
   position: absolute;
@@ -562,6 +567,93 @@ body:not(.is-complex) .time { visibility: hidden; }
 }
 
 .row.is-open .pic { display: grid; }
+
+.swap {
+  position: absolute;
+  right: -14px;
+  bottom: 0;
+  width: 73px;
+  height: 73px;
+  margin: 0;
+  padding: 0 0 8px;
+  border: 0;
+  background: none;
+  color: var(--secondary);
+  opacity: 0.45;
+  display: none;
+  place-items: center;
+  align-items: end;
+  justify-content: center;
+}
+
+.row.has-photo .swap { right: 63px; }
+.row.is-open .swap { display: grid; }
+
+.sheet-title {
+  margin: 0 12px 8px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 26px;
+  letter-spacing: -0.3px;
+}
+
+.swap-card,
+.week-card {
+  max-height: min(78dvh, 640px);
+  overflow: auto;
+  overflow-x: hidden;
+}
+
+.pick {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 23px;
+}
+
+.pick span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick small {
+  flex: none;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.pick.is-on { color: var(--accent); }
+
+.pick + .pick { box-shadow: inset 0 0.5px 0 var(--sep); }
+
+.gloss-label {
+  margin: 16px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+.swap-card .gloss-label { margin-left: 12px; margin-right: 12px; }
 
 .photo-sheet {
   position: fixed;
@@ -666,7 +758,7 @@ body:not(.is-complex) .time { visibility: hidden; }
 
 .refs {
   margin-top: 18px;
-  scroll-margin-top: 11px;
+  scroll-margin-top: calc(64px + env(safe-area-inset-top));
 }
 
 .section + .section { margin-top: 0; }
@@ -714,6 +806,7 @@ body:not(.is-complex) .time { visibility: hidden; }
 .section.is-open .section-body { grid-template-rows: 1fr; }
 
 .section-body-inner { overflow: hidden; }
+.section.is-open .section-body-inner { overflow: visible; }
 
 .section .segment { margin: 4px 0 12px; }
 
