@@ -852,6 +852,7 @@ body:not(.is-complex) .time { visibility: hidden; }
 .explain ul {
   margin: 0;
   padding: 0 0 0 18px;
+  list-style: none;
   font-size: 14px;
   line-height: 21px;
   color: var(--secondary);
@@ -860,6 +861,18 @@ body:not(.is-complex) .time { visibility: hidden; }
 .explain li {
   margin: 3px 0 0;
   position: relative;
+}
+
+.explain li::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 0.55em;
+  width: 2.45px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--secondary);
+  opacity: 0.4;
 }
 
 .explain li:last-child { margin-bottom: 0; }

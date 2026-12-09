@@ -585,11 +585,15 @@ export const GLOSSARY_GROUPS = [
   "Serratus/shoulder",
   "Core/carry",
   "Conditioning",
+  "Stretching",
+  "Mike Mentzer",
 ];
 
 function glossaryGroup(name, block) {
   const heading = String(block?.heading || "");
   const kind = String(block?.kind || "");
+  if (kind === "mentzer" || heading === "Mike Mentzer") return "Mike Mentzer";
+  if (kind === "stretch" || heading === "Stretching") return "Stretching";
   if (/carry/i.test(name)) return "Core/carry";
   if (/^(run|walk)$/i.test(name) || /brisk walk/i.test(name) || kind === "run" || kind === "walk") return "Conditioning";
   if (/serratus|push up plus/i.test(name) || /serratus/i.test(heading)) return "Serratus/shoulder";
@@ -615,6 +619,7 @@ export function canonicalItem(item) {
     dose: item?.dose || "",
     cue: item?.cue || "",
     kind: item?.kind === "cue" ? "cue" : "work",
+    bullets: Array.isArray(item?.bullets) ? item.bullets.slice(0, 4) : undefined,
   };
   for (const key of ["sets", "reps", "repsMax", "seconds", "secondsMin", "secondsMax", "perSide", "eachWay", "rest", "secPerRep", "unit", "setLabels", "target", "weight", "bodyweight"]) {
     if (item?.[key] != null) next[key] = item[key];
@@ -640,6 +645,10 @@ export function buildGlossary(data) {
       prev.item = canonicalItem(item);
     }
   };
+  for (const area of Object.values(data?.library?.stretches || {})) {
+    for (const item of area || []) consider(item, { heading: "Stretching", kind: "stretch" });
+  }
+  for (const item of data?.library?.mentzer || []) consider(item, { heading: "Mike Mentzer", kind: "mentzer" });
   for (const block of Object.values(data?.shared || {})) {
     for (const item of block.items || []) consider(item, block);
   }

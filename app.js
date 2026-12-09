@@ -58,7 +58,7 @@ function h(tag, attrs = {}, kids = []) {
 
 function explain(item) {
   const info = infoFor(item.name, state.data);
-  const bullets = info?.bullets || [];
+  const bullets = (item.bullets?.length ? item.bullets : info?.bullets) || [];
   return { bullets, body: bullets.length ? "" : (item.cue || "") };
 }
 
@@ -326,6 +326,7 @@ function exerciseRow(item, key, withTarget, swapMeta) {
 function extra() {
   return h("div", { class: "refs", id: "extra" }, [
     section("warm", "Warm ups", warmBody()),
+    section("stretch", "Stretching", stretchBody()),
     section("plan", "Progression", progressBody()),
     section("glossary", "Glossary", glossaryBody()),
     section("week", "This week", h("div", { class: "group" }, state.data.weekTable.rows.map(tableRow))),
@@ -521,11 +522,20 @@ function section(id, title, body) {
   ]);
 }
 
+function dashLines(text) {
+  return String(text || "")
+    .split(/(?<=\.)\s+/)
+    .map((line) => line.replace(/\.$/, "").trim())
+    .filter(Boolean);
+}
+
 function ruleRow(item) {
   return h("div", { class: "rule" }, [
     h("p", { class: "lead", text: item.lead }),
     h("h3", { text: item.title }),
-    h("p", { text: item.detail }),
+    h("div", { class: "explain" }, [
+      h("ul", {}, dashLines(item.detail).map((line) => h("li", { text: line }))),
+    ]),
     item.status ? h("span", { class: item.tone ? `pill ${item.tone}` : "pill", text: item.status }) : null,
   ]);
 }
@@ -574,6 +584,13 @@ function warmBody() {
     subGroup("warm-hips", "Hips and feet", blockRows(shared.mini, "warm-hips")),
     subGroup("warm-evening", "Evening routine", blockRows(shared.evening, "warm-evening")),
   ]);
+}
+
+function stretchBody() {
+  const areas = state.data.library?.stretches || {};
+  return h("div", { class: "subs" }, Object.entries(areas).map(([title, items], i) =>
+    subGroup(`stretch-${i}`, title, h("div", { class: "group" }, items.map((item, j) => exerciseRow(item, `stretch-${i}-${j}`, false))))
+  ));
 }
 
 function progressBody() {
