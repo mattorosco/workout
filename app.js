@@ -97,7 +97,9 @@ function thumb(direction) {
 function paintMark(row, value) {
   row.querySelector(".mark")?.remove();
   if (!row.classList.contains("is-open")) return;
-  if (value === "up" || value === "down") row.append(thumb(value));
+  if (value !== "up" && value !== "down") return;
+  const actions = row.querySelector(".step-actions");
+  if (actions) actions.prepend(thumb(value));
 }
 
 function setMark(name, direction) {
@@ -289,10 +291,14 @@ function exerciseRow(item, key, withTarget, swapMeta) {
   const open = state.open.has(key);
   const tappable = Boolean(copy.body || copy.bullets.length);
   const photo = mediaFor(view.name) || mediaFor(item.name);
+  const actions = h("div", { class: "step-actions" });
+  if (swapMeta) actions.append(swapButton(swapMeta));
+  if (photo) actions.append(photoButton(view.name, photo));
   const explainBody = h("div", { class: "explain" }, [
     copy.bullets.length
       ? h("ul", {}, copy.bullets.map((line) => h("li", { text: line })))
       : (copy.body ? h("p", { text: copy.body }) : null),
+    actions,
   ]);
   const row = h("div", {
     class: (open ? "row is-open" : "row") + (photo ? " has-photo" : "") + (swapMeta ? " has-swap" : ""),
@@ -318,8 +324,6 @@ function exerciseRow(item, key, withTarget, swapMeta) {
         h("div", { class: "row-more-inner" }, [explainBody]),
       ]),
     ]),
-    photo ? photoButton(view.name, photo) : null,
-    swapMeta ? swapButton(swapMeta) : null,
   ]);
   paintMark(row, state.marks[view.name]);
   attachSwipe(row);

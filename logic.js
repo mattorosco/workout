@@ -87,8 +87,8 @@ export function presentRow(item) {
 
 function formatSpan(lo, hi) {
   if (lo && hi && lo !== hi) {
-    if (lo >= 60 && hi >= 60 && lo % 60 === 0 && hi % 60 === 0) return `${lo / 60} to ${hi / 60} min`;
-    if (lo < 60 && hi < 60) return `${lo} to ${hi} sec`;
+    if (lo >= 60 && hi >= 60 && lo % 60 === 0 && hi % 60 === 0) return `${lo / 60} - ${hi / 60} min`;
+    if (lo < 60 && hi < 60) return `${lo} - ${hi} sec`;
   }
   const s = hi || lo || 0;
   if (s >= 60 && s % 60 === 0) return `${s / 60} min`;
@@ -110,7 +110,7 @@ export function doseColumn(item) {
   if (hasReps) {
     const lo = item.reps;
     const hi = repsMax && repsMax !== lo ? repsMax : null;
-    const count = hi ? `${lo} to ${hi}` : String(lo);
+    const count = hi ? `${lo} - ${hi}` : String(lo);
     const word = (hi || lo) === 1 ? "rep" : "reps";
     work = `${count} ${word}${perSide ? "/side" : ""}`;
   } else if (hasTime) {
