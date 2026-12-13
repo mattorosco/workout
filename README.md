@@ -70,3 +70,17 @@ Between sets, the player uses `rest`. Between exercises, `gap: "rest"` uses that
 ## Pages
 
 GitHub Pages serves this repo from the `main` branch, folder `/` (root). `.nojekyll` is present so every file is published. `sw.js` precaches the app shell and `data/week.json`. `index.html` and `data/week.json` are network-first, so a new week shows up on the next open when the phone is online, and the last copy is used offline. CSS, JavaScript, and icons are cache-first.
+
+## Preview
+
+A second installable app lives in [`preview/`](preview/) and is served at https://mattorosco.github.io/workout/preview/
+
+It has its own manifest (`Workout Preview`), a blue-tinted icon, and its own service worker. That worker is scoped to `/workout/preview/`, uses the cache name `workout-preview-v1`, and on activate deletes only caches with that prefix. It does not claim the live page and it does not delete `workout-v18`. Likes and swaps are stored under separate `localStorage` keys so the preview does not overwrite the live app.
+
+Both apps read the same [`data/week.json`](data/week.json). Still photos stay in `images/exercises/`. The preview’s fixed-camera clips and their poster frames live under `preview/images/`.
+
+With the static server running from the repo root, open http://127.0.0.1:8765/preview/
+
+### Promote the preview
+
+[`scripts/promote.sh`](scripts/promote.sh) copies the preview app onto the live root, rewrites its paths to `./data/week.json` and `./images/`, restores the name Workout, and bumps the live cache version (`workout-v18` becomes `workout-v19`, and so on). It does not change `data/week.json` and it does not replace the live home-screen icons. Review the diff before you commit. The installed phone picks up the new shell the next time it is online.
