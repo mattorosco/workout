@@ -46,7 +46,10 @@ export function selectIndex(iso, data) {
   const days = data.days || [];
   const last = Math.max(0, days.length - 1);
   if (!iso) return { sel: 0, today: -1, mode: "unknown" };
-  if (iso < data.weekStart) return { sel: 0, today: -1, mode: "before" };
+  if (iso < data.weekStart) {
+    const idx = clamp((utcWeekday(iso) + 6) % 7, 0, last);
+    return { sel: idx, today: idx, mode: "before" };
+  }
   if (iso <= data.weekEnd) {
     let idx = days.findIndex((d) => d.iso === iso);
     if (idx < 0) idx = daysBetween(data.weekStart, iso);
@@ -60,8 +63,7 @@ export function selectIndex(iso, data) {
 export function eyebrow(day, sel, view, weekLabel) {
   if (!day) return "";
   if (view.mode === "in" && sel === view.today) return `Today · ${day.label}`;
-  if (view.mode === "after" && sel === view.today) return `Today · ${day.label.split(",")[0]}`;
-  if (view.mode === "before" && sel === 0) return `${weekLabel} starts · ${day.label}`;
+  if ((view.mode === "after" || view.mode === "before") && sel === view.today) return `Today · ${day.label.split(",")[0]}`;
   return day.label;
 }
 

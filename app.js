@@ -200,7 +200,7 @@ function weekStrip() {
     const classes = ["day"];
     if (i === sel) classes.push("is-selected");
     if (view.mode === "in" && i === view.today) classes.push("is-today");
-    if (view.mode === "after" && i === view.today) classes.push("is-today");
+    if ((view.mode === "after" || view.mode === "before") && i === view.today) classes.push("is-today");
     if (view.mode === "in" && i < view.today) classes.push("is-past");
     return h("button", {
       type: "button",
