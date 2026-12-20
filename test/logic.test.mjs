@@ -28,13 +28,13 @@ test("Chicago date rolls at Central midnight, not UTC", () => {
 });
 
 test("this week opens on the matching Chicago day", () => {
-  const monday = selectIndex("2026-12-14", data);
+  const monday = selectIndex("2026-12-21", data);
   assert.deepEqual(monday, { sel: 0, today: 0, mode: "in" });
   assert.equal(data.days[monday.sel].name, "Push + run");
-  const tuesday = selectIndex("2026-12-15", data);
+  const tuesday = selectIndex("2026-12-22", data);
   assert.equal(data.days[tuesday.sel].name, "Legs A");
-  assert.equal(eyebrow(data.days[0], 0, monday, data.weekLabel), "Today · Mon, Dec 14");
-  const before = selectIndex("2026-12-13", data);
+  assert.equal(eyebrow(data.days[0], 0, monday, data.weekLabel), "Today · Mon, Dec 21");
+  const before = selectIndex("2026-12-20", data);
   assert.deepEqual(before, { sel: 6, today: 6, mode: "before" });
   assert.equal(data.days[before.sel].name, "Rest + walk");
   assert.equal(eyebrow(data.days[6], 6, before, data.weekLabel), "Today · Sun");
@@ -89,7 +89,7 @@ test("simple mode hides complex-only blocks and keeps Monday's session", () => {
   const complex = visibleBlocks(data.days[0], true, data);
   assert.equal(complex.some((b) => b.heading === "After"), false);
   assert.equal(data.days[0].cap.includes("15 - 20 min"), true);
-  assert.equal(data.days[6].cap.includes("2.5–3 mi"), true);
+  assert.equal(data.days[6].cap.includes("2.5 - 3 mi"), true);
 });
 
 test("guided speech matches the set call and times reps at about 3 seconds", () => {
@@ -123,8 +123,8 @@ test("timed holds count down", () => {
   const day = visibleBlocks(data.days[1], false, data);
   const steps = buildSteps(day, data);
   const hold = steps.find((s) => s.type === "work" && s.title === "Spanish squat or wall sit");
-  assert.equal(hold.seconds, 50);
-  assert.match(hold.speech, /50 seconds, go/);
+  assert.equal(hold.seconds, 55);
+  assert.match(hold.speech, /55 seconds, go/);
 });
 
 test("every work item stores timing and every named move has how-to info", () => {
