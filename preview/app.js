@@ -7,6 +7,7 @@ import {
   isPlayableBlock,
   playableBlocks,
   doseColumn,
+  hydrateItem,
   presentRow,
   resolveBlock,
   selectIndex,
@@ -405,14 +406,18 @@ function dayBlocks(day) {
       h("div", { class: "block-head" }, [
         h("div", { class: "title-with-play" }, [
           h("h2", { text: block.heading }),
-          block.kicker ? h("span", { class: "block-kicker", text: displayText(block.kicker) }) : null,
-          isPlayableBlock(block, state.data)
-            ? playButton({ "data-play": String(index), "aria-label": `Play ${block.heading}` })
+          block.kicker || isPlayableBlock(block, state.data)
+            ? h("div", { class: "block-actions" }, [
+                block.kicker ? h("span", { class: "block-kicker", text: displayText(block.kicker) }) : null,
+                isPlayableBlock(block, state.data)
+                  ? playButton({ "data-play": String(index), "aria-label": `Play ${block.heading}` })
+                  : null,
+              ])
             : null,
         ]),
       ]),
       block.note ? h("p", { class: "block-note", text: displayText(block.note) }) : null,
-      h("div", { class: "group" }, (block.items || []).map((item, ii) => exerciseRow(item, `${state.sel}-${index}-${ii}`, false, { iso: day.iso, block: index, item: ii }))),
+      h("div", { class: "group" }, (block.items || []).map((item, ii) => exerciseRow(item, `${state.sel}-${index}-${ii}`, false, { iso: day.iso, block: index, item: ii, stepDot: true }))),
     ]);
   });
 }
@@ -426,7 +431,8 @@ function exerciseRow(item, key, withTarget, swapMeta) {
   const tappable = Boolean(copy.body || copy.bullets.length);
   const photo = mediaFor(view.name) || mediaFor(item.name);
   const actions = h("div", { class: "step-actions" });
-  if (swapMeta) actions.append(swapButton(swapMeta));
+  if (swapMeta?.drop) actions.append(dropButton(swapMeta.drop));
+  else if (swapMeta?.iso) actions.append(swapButton(swapMeta));
   if (photo) actions.append(photoButton(view.name, photo));
   const explainBody = h("div", { class: "explain" }, [
     copy.bullets.length
@@ -435,7 +441,7 @@ function exerciseRow(item, key, withTarget, swapMeta) {
     actions,
   ]);
   const row = h("div", {
-    class: (open ? "row is-open" : "row") + (photo ? " has-photo" : "") + (swapMeta ? " has-swap" : ""),
+    class: (open ? "row is-open" : "row") + (photo ? " has-photo" : "") + (swapMeta ? " has-swap" : "") + (swapMeta?.stepDot ? " has-step-dot" : ""),
     "data-name": view.name,
   }, [
     h("div", { class: "row-body" }, [
@@ -447,7 +453,12 @@ function exerciseRow(item, key, withTarget, swapMeta) {
           "aria-expanded": tappable ? (open ? "true" : "false") : null,
         }, [
           h("span", { class: "name-col" }, [
-            h("span", { class: "name", text: shownTitle }),
+            swapMeta?.stepDot
+              ? h("span", { class: "name" }, [
+                  h("span", { class: "step-dot", "aria-hidden": "true" }),
+                  h("span", { class: "name-text", text: shownTitle }),
+                ])
+              : h("span", { class: "name", text: shownTitle }),
             ...(withTarget && item.target ? [h("span", { class: "cue", text: displayText("Target: " + item.target) })] : []),
             ...(shownCue ? [h("span", { class: "cue", text: shownCue })] : []),
           ]),
@@ -476,7 +487,7 @@ function extra() {
 
 function glossaryBody() {
   return h("div", {}, buildGlossary(state.data).map((group, gi) =>
-    subGroup(`gloss-${gi}`, group.heading, h("div", { class: "group" }, group.items.map((item, i) => exerciseRow(item, `gloss-${gi}-${i}`, false))))
+    subGroup(`gloss-${gi}`, group.heading, h("div", { class: "group" }, group.items.map((item, i) => exerciseRow(item, `gloss-${gi}-${i}`, false, { drop: item.name }))))
   ));
 }
 
@@ -812,6 +823,164 @@ function closeWeek() {
   if (sheet) hideSheet(sheet);
 }
 
+function glossaryItem(name) {
+  return buildGlossary(state.data).flatMap((group) => group.items).find((entry) => entry.name === name) || null;
+}
+
+function dropInItem(source, slot) {
+  const next = hydrateItem({ ...source });
+  const missingWork = next.reps == null && next.seconds == null && next.secondsMin == null && next.secondsMax == null;
+  if (missingWork && slot) {
+    for (const key of ["sets", "reps", "repsMax", "seconds", "secondsMin", "secondsMax", "perSide", "eachWay", "rest", "secPerRep", "unit", "weight", "bodyweight"]) {
+      if (next[key] == null && slot[key] != null) next[key] = slot[key];
+    }
+  }
+  if (next.sets == null) next.sets = 1;
+  if (next.reps == null && next.seconds == null && next.secondsMin == null && next.secondsMax == null) next.reps = 8;
+  next.kind = "work";
+  if (!next.dose) {
+    const shown = previewDose(next)[0];
+    next.dose = shown || "1×8";
+  }
+  return next;
+}
+
+function dropButton(name) {
+  const btn = h("button", {
+    type: "button",
+    class: "swap",
+    "data-drop": name,
+    "aria-label": `Drop ${displayTitle(name)} into a day`,
+  });
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  btn.addEventListener("pointerdown", (event) => event.stopPropagation());
+  btn.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    openDrop(name);
+  });
+  return btn;
+}
+
+let dropName = null;
+let dropDay = null;
+
+function ensureDropSheet() {
+  if (document.getElementById("drop-sheet")) return;
+  const sheet = h("div", { id: "drop-sheet", class: "photo-sheet", hidden: true });
+  const backdrop = h("button", { type: "button", class: "photo-backdrop", "data-drop-close": "1", "aria-label": "Close drop" });
+  const card = h("div", { class: "photo-card swap-card drop-card", role: "dialog", "aria-modal": "true", "aria-label": "Drop exercise into a day" });
+  sheet.append(backdrop, card);
+  sheet.addEventListener("click", (event) => {
+    if (event.target.closest("[data-drop-close]")) closeDrop();
+    else if (event.target.closest("[data-drop-back]")) paintDropDays();
+    else {
+      const dayPick = event.target.closest("[data-drop-day]");
+      if (dayPick) paintDropSlots(dayPick.dataset.dropDay);
+      const slot = event.target.closest("[data-drop-slot]");
+      if (slot) chooseDrop(slot.dataset.dropIso, Number(slot.dataset.dropBlock), Number(slot.dataset.dropItem));
+    }
+  });
+  document.body.append(sheet);
+}
+
+function dropCard() {
+  return document.querySelector("#drop-sheet .drop-card");
+}
+
+function paintDropDays() {
+  dropDay = null;
+  const title = displayTitle(dropName);
+  const rows = (state.data.days || []).map((day) => h("button", {
+    type: "button",
+    class: "pick drop-day",
+    "data-drop-day": day.iso,
+  }, [
+    h("span", { text: day.label || day.dow || day.name }),
+    h("small", { text: day.name }),
+  ]));
+  const card = dropCard();
+  card.classList.remove("is-shift");
+  card.replaceChildren(
+    h("button", { type: "button", class: "photo-close", "data-drop-close": "1", text: "Close" }),
+    h("h2", { class: "sheet-title", text: `Drop ${title} into...` }),
+    ...rows,
+  );
+  card.getBoundingClientRect();
+  card.classList.add("is-shift");
+}
+
+function paintDropSlots(iso) {
+  const day = state.data.days.find((entry) => entry.iso === iso);
+  if (!day) return;
+  dropDay = iso;
+  const kids = [
+    h("button", { type: "button", class: "photo-close", "data-drop-close": "1", text: "Close" }),
+    h("button", { type: "button", class: "drop-back", "data-drop-back": "1", text: "< Back" }),
+    h("h2", { class: "sheet-title", text: day.name }),
+  ];
+  let any = false;
+  for (const { index, block } of blocksFor(day)) {
+    const items = block.items || [];
+    if (!items.length) continue;
+    kids.push(h("h3", { class: "gloss-label", text: block.heading || "Warm up" }));
+    items.forEach((item, itemIndex) => {
+      if (!item?.name || item.kind === "expand") return;
+      any = true;
+      const dose = previewDose(item)[0];
+      kids.push(h("button", {
+        type: "button",
+        class: "pick",
+        "data-drop-slot": "1",
+        "data-drop-iso": iso,
+        "data-drop-block": String(index),
+        "data-drop-item": String(itemIndex),
+      }, [
+        h("span", { text: displayTitle(item.name) }),
+        dose ? h("small", { text: dose }) : null,
+      ]));
+    });
+  }
+  if (!any) kids.push(h("p", { class: "drop-empty", text: "No exercises on this day" }));
+  const card = dropCard();
+  card.classList.remove("is-shift");
+  card.replaceChildren(...kids);
+  card.getBoundingClientRect();
+  card.classList.add("is-shift");
+}
+
+function openDrop(name) {
+  ensureDropSheet();
+  dropName = name;
+  paintDropDays();
+  showSheet(document.getElementById("drop-sheet"));
+}
+
+function chooseDrop(iso, block, item) {
+  if (!dropName) return;
+  const source = glossaryItem(dropName);
+  if (!source) return;
+  const day = state.data.days.find((entry) => entry.iso === iso);
+  const slot = blocksFor(day).find((entry) => entry.index === block)?.block?.items?.[item] || originalItem(iso, block, item);
+  if (!state.swaps[iso]) state.swaps[iso] = {};
+  const blockKey = String(block);
+  const itemKey = String(item);
+  if (!state.swaps[iso][blockKey]) state.swaps[iso][blockKey] = {};
+  state.swaps[iso][blockKey][itemKey] = dropInItem(source, slot);
+  persistSwaps();
+  closeDrop();
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+}
+
+function closeDrop() {
+  const sheet = document.getElementById("drop-sheet");
+  dropName = null;
+  dropDay = null;
+  if (sheet) hideSheet(sheet);
+}
+
 function section(id, title, body) {
   const open = state.sections.has(id);
   const chevron = h("span", { class: "disclosure", "aria-hidden": "true" });
@@ -872,7 +1041,10 @@ function subGroup(id, title, body) {
       "data-sub": id,
       "aria-expanded": open ? "true" : "false",
     }, [
-      h("span", { text: title }),
+      h("span", { class: "sub-title" }, [
+        h("span", { class: "step-dot", "aria-hidden": "true" }),
+        h("span", { text: title }),
+      ]),
     ]),
     h("div", { class: "sub-body" }, [
       h("div", { class: "sub-body-inner" }, [body]),
@@ -1036,7 +1208,7 @@ app.addEventListener("click", (event) => {
     event.stopPropagation();
     return;
   }
-  if (event.target.closest("[data-photo], [data-photo-close], [data-photo-play], [data-swap], [data-week-close]")) return;
+  if (event.target.closest("[data-photo], [data-photo-close], [data-photo-play], [data-swap], [data-drop], [data-week-close], [data-drop-close], [data-drop-back], [data-drop-day], [data-drop-slot]")) return;
   const swiped = event.target.closest(".row");
   if (swiped && swiped.dataset.swiped === "1") {
     swiped.dataset.swiped = "";
