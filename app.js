@@ -18,6 +18,12 @@ const playerEl = document.getElementById("player");
 
 const MARK_KEY = "workout-marks";
 const SWAP_KEY = "workout-swaps";
+const DATA_URL = "./data/week.json";
+const STILL_ROOT = "./images/exercises/";
+const POSTER_ROOT = "./images/exercises/stills/";
+const VIDEO_ROOT = "./images/exercises/gifs/";
+const PLAY_SVG = '<svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M4.4 2.5Q1.7 1.1 2.5 3.8L10.4 7.2Q13.2 8 10.4 8.8L2.5 12.2Q1.7 14.9 4.4 13.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const PAUSE_SVG = '<svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M4.25 2.6v10.8M9.75 2.6v10.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
 const state = {
   data: null,
@@ -117,6 +123,7 @@ function attachSwipe(row) {
   let sx = 0;
   let sy = 0;
   let dx = 0;
+  let room = 0;
   let active = false;
   let axis = "";
   const body = () => row.querySelector(".row-body");
@@ -141,7 +148,9 @@ function attachSwipe(row) {
     dx = 0;
     sx = event.clientX;
     sy = event.clientY;
-  });
+    const rect = row.getBoundingClientRect();
+    room = Math.min(28, Math.max(0, rect.left), Math.max(0, window.innerWidth - rect.right));
+  }, { passive: true });
   row.addEventListener("pointermove", (event) => {
     if (!active || !row.classList.contains("is-open")) return;
     const x = event.clientX - sx;
@@ -157,14 +166,12 @@ function attachSwipe(row) {
     }
     if (axis !== "x") return;
     dx = x;
-    const rect = row.getBoundingClientRect();
-    const room = Math.min(28, Math.max(0, rect.left), Math.max(0, window.innerWidth - rect.right));
     const shown = Math.max(-room, Math.min(room, x * 0.45));
     const el = body();
     if (el) el.style.transform = `translate3d(${shown}px,0,0)`;
-  });
-  row.addEventListener("pointerup", end);
-  row.addEventListener("pointercancel", end);
+  }, { passive: true });
+  row.addEventListener("pointerup", end, { passive: true });
+  row.addEventListener("pointercancel", end, { passive: true });
 }
 
 function rowView(item, withTarget) {
@@ -221,7 +228,7 @@ function weekStrip() {
 
 function playButton(attrs) {
   const btn = h("button", { type: "button", class: "play", ...attrs });
-  btn.innerHTML = '<svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M4.4 2.5Q1.7 1.1 2.5 3.8L10.4 7.2Q13.2 8 10.4 8.8L2.5 12.2Q1.7 14.9 4.4 13.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  btn.innerHTML = PLAY_SVG;
   return btn;
 }
 
@@ -260,20 +267,23 @@ function heroKids(day) {
         h("span", { text: "Warm up" }),
         miniChevron(),
       ]),
-      state.heroWarm ? h("div", { class: "hero-warm-list" }, steps.map((item, i) => exerciseRow(item, `hero-warm-${state.sel}-${i}`, false))) : null,
+      h("div", { class: "hero-warm-list" }, [
+        h("div", { class: "hero-warm-list-inner", inert: state.heroWarm ? null : "" }, steps.map((item, i) => exerciseRow(item, `hero-warm-${state.sel}-${i}`, false))),
+      ]),
     ]),
   ];
 }
 
 function dayBlocks(day) {
   const entries = blocksFor(day).filter(({ block }) => block.kind !== "warmup");
-  return entries.map(({ index, block }, bi) => {
-    const eye = `Block ${bi + 1} of ${entries.length}${block.kicker ? " · " + block.kicker : ""}`;
+  return entries.map(({ index, block }) => {
     return h("section", { class: "block" }, [
-      h("p", { class: "block-kicker", text: eye }),
       h("div", { class: "block-head" }, [
         h("div", { class: "title-with-play" }, [
-          h("h2", { text: block.heading }),
+          h("div", { class: "title-with-meta" }, [
+            h("h2", { text: block.heading }),
+            block.kicker ? h("span", { class: "block-kicker", text: block.kicker }) : null,
+          ]),
           isPlayableBlock(block, state.data)
             ? playButton({ "data-play": String(index), "aria-label": `Play ${block.heading}` })
             : null,
@@ -365,11 +375,18 @@ function mediaFor(name) {
   const names = lookupNames(name);
   for (const key of names) {
     const file = state.gifs?.[key];
-    if (file && file.endsWith(".gif")) return { src: "./images/exercises/gifs/" + file, gif: true };
+    if (file && (file.endsWith(".mp4") || file.endsWith(".gif"))) {
+      const stem = String(file).replace(/\.(mp4|gif)$/, "");
+      return {
+        still: POSTER_ROOT + stem + ".jpg",
+        video: VIDEO_ROOT + file,
+        animated: true,
+      };
+    }
   }
   for (const key of names) {
     const file = state.images?.[key];
-    if (file) return { src: "./images/exercises/" + file, gif: false };
+    if (file) return { still: STILL_ROOT + file, video: "", animated: false };
   }
   return null;
 }
@@ -378,8 +395,8 @@ function photoButton(name, media) {
   const btn = h("button", {
     type: "button",
     class: "pic",
-    "data-photo": media.src,
-    "data-photo-gif": media.gif ? "1" : null,
+    "data-photo": media.still,
+    "data-video": media.video || null,
     "data-photo-name": name,
     "aria-label": "Form picture for " + name,
   });
@@ -388,44 +405,142 @@ function photoButton(name, media) {
   btn.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    openPhoto(btn.dataset.photo, btn.dataset.photoName, btn.dataset.photoGif === "1");
+    openPhoto(btn.dataset.photo, btn.dataset.photoName, btn.dataset.video || "");
   });
   return btn;
+}
+
+function setPhotoGlyph(btn, mode) {
+  if (!btn) return;
+  btn.innerHTML = mode === "pause" ? PAUSE_SVG : PLAY_SVG;
+  btn.setAttribute("aria-label", mode === "pause" ? "Pause" : "Play");
+}
+
+function showSheet(sheet) {
+  sheet.hidden = false;
+  sheet.classList.remove("is-shown");
+  sheet.getBoundingClientRect();
+  sheet.classList.add("is-shown");
+}
+
+function hideSheet(sheet, after) {
+  if (!sheet) return;
+  const finish = () => {
+    sheet.hidden = true;
+    sheet.classList.remove("is-shown");
+    after?.();
+  };
+  if (sheet.hidden) {
+    after?.();
+    return;
+  }
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) {
+    finish();
+    return;
+  }
+  const card = sheet.querySelector(".photo-card");
+  const onEnd = (event) => {
+    if (event.target !== card || event.propertyName !== "transform") return;
+    card.removeEventListener("transitionend", onEnd);
+    finish();
+  };
+  card.addEventListener("transitionend", onEnd);
+  sheet.classList.remove("is-shown");
+  setTimeout(() => {
+    if (!sheet.hidden && !sheet.classList.contains("is-shown")) finish();
+  }, 560);
 }
 
 function ensurePhotoSheet() {
   if (document.getElementById("photo-sheet")) return;
   const sheet = h("div", { id: "photo-sheet", class: "photo-sheet", hidden: true });
   const backdrop = h("button", { type: "button", class: "photo-backdrop", "data-photo-close": "1", "aria-label": "Close picture" });
+  const play = playButton({ class: "play photo-play", "data-photo-play": "1", "aria-label": "Play" });
+  const video = h("video", {
+    class: "photo-vid",
+    playsinline: "",
+    muted: "",
+    loop: "",
+    preload: "none",
+  });
+  video.muted = true;
+  video.playsInline = true;
+  const frame = h("div", { class: "photo-frame" }, [
+    h("img", { class: "photo-img", alt: "", decoding: "async" }),
+    video,
+    play,
+  ]);
   const card = h("div", { class: "photo-card", role: "dialog", "aria-modal": "true" }, [
     h("button", { type: "button", class: "photo-close", "data-photo-close": "1", text: "Close" }),
-    h("img", { class: "photo-img", alt: "" }),
+    frame,
   ]);
   sheet.append(backdrop, card);
+  play.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    togglePhotoPlay();
+  });
   sheet.addEventListener("click", (event) => {
     if (event.target.closest("[data-photo-close]")) closePhoto();
   });
   document.body.append(sheet);
 }
 
-function openPhoto(src, name, gif) {
+function openPhoto(src, name, videoSrc) {
   ensurePhotoSheet();
   const sheet = document.getElementById("photo-sheet");
+  const frame = sheet.querySelector(".photo-frame");
   const img = sheet.querySelector(".photo-img");
-  img.removeAttribute("src");
-  img.classList.toggle("is-gif", Boolean(gif));
+  const video = sheet.querySelector(".photo-vid");
+  frame.classList.remove("is-playing", "is-paused");
+  frame.classList.toggle("has-video", Boolean(videoSrc));
+  video.pause();
+  video.removeAttribute("src");
+  video.dataset.src = videoSrc || "";
+  setPhotoGlyph(sheet.querySelector("[data-photo-play]"), "play");
   img.alt = name || "Exercise";
+  img.decoding = "async";
   img.src = src;
-  sheet.hidden = false;
+  showSheet(sheet);
+}
+
+function togglePhotoPlay() {
+  const sheet = document.getElementById("photo-sheet");
+  const frame = sheet.querySelector(".photo-frame");
+  const video = sheet.querySelector(".photo-vid");
+  const btn = sheet.querySelector("[data-photo-play]");
+  if (!video.dataset.src) return;
+  if (video.paused) {
+    if (!video.getAttribute("src")) {
+      video.src = video.dataset.src;
+      video.load();
+    }
+    const started = video.play();
+    if (started) started.catch(() => {});
+    frame.classList.add("is-playing");
+    frame.classList.remove("is-paused");
+    setPhotoGlyph(btn, "pause");
+  } else {
+    video.pause();
+    frame.classList.remove("is-playing");
+    frame.classList.add("is-paused");
+    setPhotoGlyph(btn, "play");
+  }
 }
 
 function closePhoto() {
   const sheet = document.getElementById("photo-sheet");
   if (!sheet) return;
-  sheet.hidden = true;
-  const img = sheet.querySelector(".photo-img");
-  img.removeAttribute("src");
-  img.classList.remove("is-gif");
+  hideSheet(sheet, () => {
+    const frame = sheet.querySelector(".photo-frame");
+    const video = sheet.querySelector(".photo-vid");
+    frame.classList.remove("is-playing", "is-paused", "has-video");
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    setPhotoGlyph(sheet.querySelector("[data-photo-play]"), "play");
+  });
 }
 
 function loadSwaps() {
@@ -513,7 +628,7 @@ function openSwap(meta) {
     }
   }
   document.querySelector("#swap-sheet .swap-card").replaceChildren(...kids);
-  document.getElementById("swap-sheet").hidden = false;
+  showSheet(document.getElementById("swap-sheet"));
 }
 
 function chooseSwap(name) {
@@ -537,8 +652,8 @@ function chooseSwap(name) {
 
 function closeSwap() {
   const sheet = document.getElementById("swap-sheet");
-  if (sheet) sheet.hidden = true;
   swapTarget = null;
+  if (sheet) hideSheet(sheet);
 }
 
 function section(id, title, body) {
@@ -676,6 +791,7 @@ function selectDay(index) {
   paintSelection(index);
   paintHero();
   paintDay();
+  queuePreload();
 }
 
 function toggleRow(key) {
@@ -688,8 +804,24 @@ function toggleRow(key) {
     const rowKey = btn?.getAttribute("data-row");
     const open = Boolean(rowKey && state.open.has(rowKey));
     row.classList.toggle("is-open", open);
+    row.classList.remove("is-settled");
     if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
     paintMark(row, state.marks[row.dataset.name]);
+    if (!open) return;
+    const video = row.querySelector("[data-video]")?.dataset.video;
+    if (video) preloadVideo(video);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const more = row.querySelector(".row-more");
+    if (reduce) {
+      row.classList.add("is-settled");
+    } else if (more) {
+      const done = (event) => {
+        if (event.propertyName !== "grid-template-rows") return;
+        row.classList.add("is-settled");
+        more.removeEventListener("transitionend", done);
+      };
+      more.addEventListener("transitionend", done);
+    }
   });
 }
 
@@ -727,7 +859,7 @@ function attachDaySwipe() {
     tracking = true;
     sx = event.clientX;
     sy = event.clientY;
-  });
+  }, { passive: true });
   const finish = (event) => {
     if (!tracking) return;
     tracking = false;
@@ -737,8 +869,8 @@ function attachDaySwipe() {
     suppressClick = true;
     selectDay(state.sel + (dx < 0 ? 1 : -1));
   };
-  app.addEventListener("pointerup", finish);
-  app.addEventListener("pointercancel", () => { tracking = false; });
+  app.addEventListener("pointerup", finish, { passive: true });
+  app.addEventListener("pointercancel", () => { tracking = false; }, { passive: true });
 }
 
 attachDaySwipe();
@@ -750,7 +882,7 @@ app.addEventListener("click", (event) => {
     event.stopPropagation();
     return;
   }
-  if (event.target.closest("[data-photo], [data-photo-close], [data-swap]")) return;
+  if (event.target.closest("[data-photo], [data-photo-close], [data-photo-play], [data-swap]")) return;
   const swiped = event.target.closest(".row");
   if (swiped && swiped.dataset.swiped === "1") {
     swiped.dataset.swiped = "";
@@ -772,7 +904,12 @@ app.addEventListener("click", (event) => {
   if (sub && event.target.closest(".sub-head")) { toggleSub(sub.dataset.sub); return; }
   if (event.target.closest("[data-hero-warm]")) {
     state.heroWarm = !state.heroWarm;
-    paintHero();
+    const copy = document.querySelector(".hero-copy");
+    copy?.classList.toggle("is-warm-open", state.heroWarm);
+    const warm = copy?.querySelector("[data-hero-warm]");
+    if (warm) warm.setAttribute("aria-expanded", state.heroWarm ? "true" : "false");
+    const inner = copy?.querySelector(".hero-warm-list-inner");
+    if (inner) inner.inert = !state.heroWarm;
     return;
   }
   const row = event.target.closest("[data-row]");
@@ -792,17 +929,17 @@ function renderError(message) {
 
 async function boot() {
   try {
-    const res = await fetch("./data/week.json", { cache: "no-store" });
+    const res = await fetch(DATA_URL, { cache: "no-store" });
     if (!res.ok) throw new Error("bad status");
     state.data = await res.json();
     try {
-      const pics = await fetch("./images/exercises/manifest.json", { cache: "no-store" });
+      const pics = await fetch(STILL_ROOT + "manifest.json", { cache: "no-store" });
       state.images = pics.ok ? await pics.json() : {};
     } catch {
       state.images = {};
     }
     try {
-      const gifs = await fetch("./images/exercises/gifs/manifest.json", { cache: "no-store" });
+      const gifs = await fetch(VIDEO_ROOT + "manifest.json", { cache: "no-store" });
       state.gifs = gifs.ok ? await gifs.json() : {};
     } catch {
       state.gifs = {};
@@ -817,6 +954,51 @@ async function boot() {
   state.swaps = loadSwaps();
   persistMarks();
   render();
+  queuePreload();
+}
+
+function preloadStill(src) {
+  if (!src || preloadStill.seen.has(src)) return;
+  preloadStill.seen.add(src);
+  const img = new Image();
+  img.decoding = "async";
+  img.src = src;
+}
+preloadStill.seen = new Set();
+
+function preloadVideo(src) {
+  if (!src || preloadVideo.seen.has(src)) return;
+  preloadVideo.seen.add(src);
+  const video = document.createElement("video");
+  video.preload = "auto";
+  video.muted = true;
+  video.playsInline = true;
+  video.src = src;
+}
+preloadVideo.seen = new Set();
+
+function queuePreload() {
+  const day = state.data?.days?.[state.sel];
+  if (!day) return;
+  const names = [];
+  for (const item of warmItemsFor(day)) names.push(item.name);
+  for (const { block } of blocksFor(day)) {
+    for (const item of block.items || []) names.push(item.name);
+  }
+  const next = state.data.days[state.sel + 1];
+  if (next) {
+    for (const { block } of blocksFor(next)) {
+      for (const item of block.items || []) names.push(item.name);
+    }
+  }
+  const run = () => {
+    for (const name of names) {
+      const media = mediaFor(name);
+      if (media?.still) preloadStill(media.still);
+    }
+  };
+  if ("requestIdleCallback" in window) requestIdleCallback(run);
+  else setTimeout(run, 160);
 }
 
 /* Guided player. The first speak() runs inside the tap, which iOS requires. */

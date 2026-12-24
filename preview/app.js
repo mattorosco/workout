@@ -276,13 +276,14 @@ function heroKids(day) {
 
 function dayBlocks(day) {
   const entries = blocksFor(day).filter(({ block }) => block.kind !== "warmup");
-  return entries.map(({ index, block }, bi) => {
-    const eye = `Block ${bi + 1} of ${entries.length}${block.kicker ? " · " + block.kicker : ""}`;
+  return entries.map(({ index, block }) => {
     return h("section", { class: "block" }, [
-      h("p", { class: "block-kicker", text: eye }),
       h("div", { class: "block-head" }, [
         h("div", { class: "title-with-play" }, [
-          h("h2", { text: block.heading }),
+          h("div", { class: "title-with-meta" }, [
+            h("h2", { text: block.heading }),
+            block.kicker ? h("span", { class: "block-kicker", text: block.kicker }) : null,
+          ]),
           isPlayableBlock(block, state.data)
             ? playButton({ "data-play": String(index), "aria-label": `Play ${block.heading}` })
             : null,

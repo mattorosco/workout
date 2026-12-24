@@ -17,11 +17,15 @@ cp preview/index.html preview/styles.css preview/app.js preview/logic.js preview
 python3 - "$next" << 'PY'
 import pathlib, sys
 next_cache = sys.argv[1]
+preview_cache = pathlib.Path("preview/sw.js").read_text().splitlines()[0]
+if not preview_cache.startswith('const CACHE = "workout-preview-v'):
+    raise SystemExit("Could not read the preview cache version")
+preview_cache_line = preview_cache
 replacements = [
     ("Workout Preview", "Workout"),
     ("../data/week.json", "./data/week.json"),
     ("../images/exercises/", "./images/exercises/"),
-    ('const CACHE = "workout-preview-v1"', f'const CACHE = "{next_cache}"'),
+    (preview_cache_line, f'const CACHE = "{next_cache}";'),
     ('const CACHE_PREFIX = "workout-preview-"', 'const CACHE_PREFIX = "workout-v"'),
     ('const MARK_KEY = "workout-preview-marks"', 'const MARK_KEY = "workout-marks"'),
     ('const SWAP_KEY = "workout-preview-swaps"', 'const SWAP_KEY = "workout-swaps"'),

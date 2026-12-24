@@ -1,4 +1,5 @@
-const CACHE = "workout-v19";
+const CACHE = "workout-v20";
+const CACHE_PREFIX = "workout-v";
 
 const SHELL = [
   "./",
@@ -19,11 +20,24 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then(async (cache) => {
       await cache.addAll(SHELL);
-      const manifestURL = "./images/exercises/manifest.json";
-      const response = await fetch(manifestURL);
-      const map = await response.json();
-      const files = [...new Set(Object.values(map))].filter((name) => !String(name).endsWith(".gif"));
-      await cache.addAll([manifestURL, ...files.map((name) => "./images/exercises/" + name)]);
+      const photosURL = "./images/exercises/manifest.json";
+      const motionURL = "./images/exercises/gifs/manifest.json";
+      const [photos, motion] = await Promise.all([fetch(photosURL), fetch(motionURL)]);
+      const photoMap = photos.ok ? await photos.json() : {};
+      const motionMap = motion.ok ? await motion.json() : {};
+      const posters = [...new Set(Object.values(motionMap))].map((name) => {
+        return "./images/exercises/stills/" + String(name).replace(/\.(mp4|gif)$/, ".jpg");
+      });
+      const files = [...new Set(Object.values(photoMap))].filter((name) => {
+        const file = String(name);
+        return !file.endsWith(".gif") && !file.endsWith(".mp4");
+      });
+      await cache.addAll([
+        photosURL,
+        motionURL,
+        ...posters,
+        ...files.map((name) => "./images/exercises/" + name),
+      ]);
     }).then(() => self.skipWaiting())
   );
 });
@@ -31,7 +45,11 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE)
+          .map((key) => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });

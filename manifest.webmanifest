@@ -1,7 +1,7 @@
 {
   "name": "Workout",
   "short_name": "Workout",
-  "description": "This week's workouts.",
+  "description": "Preview of this week's workouts.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
