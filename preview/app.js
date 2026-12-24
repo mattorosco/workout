@@ -67,6 +67,71 @@ function shortTime(text) {
   return String(text || "").replace(/\bmin\b/g, "m").replace(/\bsec\b/g, "s");
 }
 
+const RANGE_PICK = {
+  "6-10": 8,
+  "8-10": 9,
+  "6-8": 7,
+  "5-8": 6,
+  "15-25": 20,
+  "15-20": 18,
+  "20-25": 22,
+  "20-40": 30,
+  "35-45": 40,
+  "2-3": 3,
+  "45-50": 45,
+  "50-60": 55,
+  "60-70": 65,
+  "30-40": 35,
+  "40-45": 40,
+  "4-6": 5,
+  "10-15": 12,
+  "2.5-3": 3,
+  "1-2": 2,
+  "30-45": 38,
+  "12-20": 16,
+  "8-15": 12,
+  "1-3": 2,
+  "3-5": 4,
+  "4-7": 6,
+  "5-6": 6,
+  "6-7": 6,
+};
+
+function pickRange(lo, hi) {
+  const key = `${lo}-${hi}`;
+  if (RANGE_PICK[key] != null) return RANGE_PICK[key];
+  const avg = (Number(lo) + Number(hi)) / 2;
+  return Math.round(avg);
+}
+
+function displayText(text) {
+  const collapsed = shortTime(text).replace(/(\d+(?:\.\d+)?)\s+-\s+(\d+(?:\.\d+)?)/g, (_, lo, hi) => String(pickRange(lo, hi)));
+  return collapsed.replace(/\blb\b/g, "lbs");
+}
+
+function targetCount(lo, hi) {
+  if (typeof lo === "number" && typeof hi === "number" && hi !== lo) return pickRange(lo, hi);
+  return hi ?? lo;
+}
+
+function previewDose(item) {
+  const sets = typeof item?.sets === "number" ? item.sets : null;
+  const hand = /\bhand\b/i.test(item?.dose || "") || /^grippers$/i.test(String(item?.name || "").split(" · ")[0]);
+  const side = item?.perSide ? (hand ? " per hand" : " per side") : "";
+  let main = "";
+  if (typeof item?.reps === "number") {
+    const count = targetCount(item.reps, item.repsMax);
+    main = sets ? `${sets}×${count}${side}` : `${count}${side}`;
+  } else if (typeof item?.seconds === "number" || typeof item?.secondsMax === "number" || typeof item?.secondsMin === "number") {
+    const sec = targetCount(item.secondsMin ?? item.seconds, item.secondsMax ?? item.seconds);
+    const time = sec >= 60 ? `${Math.round(sec / 60)} m` : `${sec}s`;
+    main = sets && sets > 1 ? `${sets}×${time}${side}` : `${time}${side}`;
+  }
+  let weight = "";
+  if (item?.weight && !/bodyweight/i.test(item.weight)) weight = displayText(item.weight);
+  return [main, weight].filter(Boolean);
+}
+
 function displayTitle(name) {
   const base = String(name || "").split(" · ")[0].trim();
   return SHORT_TITLE[base] || base;
@@ -79,7 +144,7 @@ function displayCue(name, cue) {
     const warm = cue.slice(cue.toLowerCase().indexOf("warm up"));
     text = text.replace(/\.$/, "") + ". " + warm;
   }
-  return shortTime(text);
+  return displayText(text);
 }
 
 const PLAY_SVG = '<svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M4.4 2.5Q1.7 1.1 2.5 3.8L10.4 7.2Q13.2 8 10.4 8.8L2.5 12.2Q1.7 14.9 4.4 13.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
@@ -283,20 +348,7 @@ function weekStrip() {
         h("span", { class: "tag", text: day.tag }),
       ]),
     ]);
-  }).concat([
-    h("button", {
-      type: "button",
-      class: "day",
-      "data-week": "1",
-      "aria-label": "This week",
-    }, [
-      h("span", { class: "day-pill" }, [
-        h("span", { class: "dow", text: "Wk" }),
-        h("span", { class: "num", text: String(data.weekLabel || "").replace(/\D/g, "") || "4" }),
-        h("span", { class: "tag", text: "Week" }),
-      ]),
-    ]),
-  ]));
+  }));
 }
 
 function playButton(attrs) {
@@ -323,7 +375,7 @@ function heroKids(day) {
     h("div", { class: "hero-title-row" }, [
       h("h1", { class: "hero-title", text: day.name }),
       h("div", { class: "hero-actions" }, [
-        h("p", { class: "time", text: shortTime(day.time) }),
+        h("p", { class: "time", text: displayText(day.time) }),
         playableBlocks(blocks, state.data).length
           ? playButton({ "data-play": "day", "aria-label": `Play ${day.name}` })
           : null,
@@ -353,13 +405,13 @@ function dayBlocks(day) {
       h("div", { class: "block-head" }, [
         h("div", { class: "title-with-play" }, [
           h("h2", { text: block.heading }),
-          block.kicker ? h("span", { class: "block-kicker", text: shortTime(block.kicker) }) : null,
+          block.kicker ? h("span", { class: "block-kicker", text: displayText(block.kicker) }) : null,
           isPlayableBlock(block, state.data)
             ? playButton({ "data-play": String(index), "aria-label": `Play ${block.heading}` })
             : null,
         ]),
       ]),
-      block.note ? h("p", { class: "block-note", text: block.note }) : null,
+      block.note ? h("p", { class: "block-note", text: displayText(block.note) }) : null,
       h("div", { class: "group" }, (block.items || []).map((item, ii) => exerciseRow(item, `${state.sel}-${index}-${ii}`, false, { iso: day.iso, block: index, item: ii }))),
     ]);
   });
@@ -378,8 +430,8 @@ function exerciseRow(item, key, withTarget, swapMeta) {
   if (photo) actions.append(photoButton(view.name, photo));
   const explainBody = h("div", { class: "explain" }, [
     copy.bullets.length
-      ? h("ul", {}, copy.bullets.map((line) => h("li", { text: shortTime(line) })))
-      : (copy.body ? h("p", { text: shortTime(copy.body) }) : null),
+      ? h("ul", {}, copy.bullets.map((line) => h("li", { text: displayText(line) })))
+      : (copy.body ? h("p", { text: displayText(copy.body) }) : null),
     actions,
   ]);
   const row = h("div", {
@@ -396,10 +448,10 @@ function exerciseRow(item, key, withTarget, swapMeta) {
         }, [
           h("span", { class: "name-col" }, [
             h("span", { class: "name", text: shownTitle }),
-            ...(withTarget && item.target ? [h("span", { class: "cue", text: shortTime("Target: " + item.target) })] : []),
+            ...(withTarget && item.target ? [h("span", { class: "cue", text: displayText("Target: " + item.target) })] : []),
             ...(shownCue ? [h("span", { class: "cue", text: shownCue })] : []),
           ]),
-          h("span", { class: "dose" }, doseColumn(item).map((line) => h("span", { class: "dose-line", text: shortTime(line) || "\u00a0" }))),
+          h("span", { class: "dose" }, previewDose(item).map((line) => h("span", { class: "dose-line", text: line }))),
         ]),
       ]),
       h("div", { class: "row-more" }, [
@@ -414,6 +466,7 @@ function exerciseRow(item, key, withTarget, swapMeta) {
 
 function extra() {
   return h("div", { class: "refs", id: "extra" }, [
+    h("button", { type: "button", class: "week-launch", "data-week": "1", text: "This week" }),
     section("warm", "Warm ups", warmBody()),
     section("stretch", "Stretching", stretchBody()),
     section("plan", "Progression", progressBody()),
@@ -694,7 +747,7 @@ function openSwap(meta) {
         "data-pick": item.name,
       }, [
         h("span", { text: item.name }),
-        item.dose ? h("small", { text: String(item.dose).split(" · ")[0] }) : null,
+        item.dose ? h("small", { text: displayText(String(item.dose).split(" · ")[0]) }) : null,
       ]));
     }
   }
@@ -743,8 +796,8 @@ function openWeek() {
   ensureWeekSheet();
   const rows = (state.data.weekTable?.rows || []).map((cols) => h("div", { class: "week-line" }, [
     h("span", { class: "week-day", text: cols[0] }),
-    h("span", { class: "week-session", text: shortTime(cols[1]) }),
-    h("span", { class: "week-run", text: shortTime(cols[2]) }),
+    h("span", { class: "week-session", text: displayText(cols[1]) }),
+    h("span", { class: "week-run", text: displayText(cols[2]) }),
   ]));
   document.querySelector("#week-sheet .week-sheet-card").replaceChildren(
     h("button", { type: "button", class: "photo-close", "data-week-close": "1", text: "Close" }),
@@ -788,9 +841,9 @@ function dashLines(text) {
 function ruleRow(item) {
   return h("div", { class: "rule" }, [
     h("p", { class: "lead", text: item.lead }),
-    h("h3", { text: shortTime(item.title) }),
+    h("h3", { text: displayText(item.title) }),
     h("div", { class: "explain" }, [
-      h("ul", {}, dashLines(item.detail).map((line) => h("li", { text: shortTime(line) }))),
+      h("ul", {}, dashLines(item.detail).map((line) => h("li", { text: displayText(line) }))),
     ]),
     item.status ? h("span", { class: item.tone ? `pill ${item.tone}` : "pill", text: item.status }) : null,
   ]);
@@ -1296,7 +1349,7 @@ function paintPlayer() {
   playerEl.querySelector(".p-eye").textContent = step.eyebrow || "";
   playerEl.querySelector(".p-title").textContent = displayTitle(step.title || "");
   const dose = [step.dose, step.detail].filter(Boolean).join(" · ");
-  playerEl.querySelector(".p-dose").textContent = shortTime(dose);
+  playerEl.querySelector(".p-dose").textContent = displayText(dose);
   const stage = playerEl.querySelector(".p-stage");
   const counting = session.phase === "count" && typeof step.seconds === "number";
   stage.replaceChildren();

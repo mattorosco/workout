@@ -150,8 +150,8 @@ button {
 
 .week {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
   height: auto;
   margin: 0;
   padding-bottom: 7px;
@@ -604,9 +604,9 @@ body:not(.is-complex) .time { visibility: hidden; }
 
 .dose {
   flex: none;
-  width: 112px;
-  max-width: 112px;
-  min-width: 112px;
+  width: 124px;
+  max-width: 124px;
+  min-width: 124px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -945,13 +945,29 @@ body:not(.is-complex) .time { visibility: hidden; }
   align-items: flex-end;
   gap: 8px;
   margin: 0;
-  padding: 2px 0 12px 6px;
+  padding: 0 0 12px 6px;
   font-size: 12px;
   line-height: 18px;
   color: var(--secondary);
 }
 
+.row.is-open .row-main { padding-bottom: 8px; }
+
 .row.is-open .explain:has(.step-actions:not(:empty)) { padding-bottom: 11px; }
+
+.week-launch {
+  width: 100%;
+  margin: 0;
+  padding: 11px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 27px;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
 
 .explain > p,
 .explain > ul {
