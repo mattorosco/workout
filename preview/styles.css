@@ -273,14 +273,9 @@ button {
 .hero-copy {
   background: var(--bg);
   color: var(--ink);
-  border-style: solid;
-  border-width: 1px 4px 4px 1px;
-  border-top-color: var(--sep);
-  border-right-color: rgba(235, 235, 245, 0.5);
-  border-bottom-color: rgba(235, 235, 245, 0.5);
-  border-left-color: var(--sep);
+  border: 1px solid var(--sep);
   border-radius: 14px;
-  box-shadow: none;
+  box-shadow: 2.5px 2.5px 0 0 rgba(235, 235, 245, 0.5);
   padding: 21px 18px;
   margin-top: 21px;
 }
@@ -418,13 +413,22 @@ body:not(.is-complex) .time { visibility: hidden; }
   color: var(--ink);
 }
 
-.hero-warm-btn {
-  width: 100%;
+.hero-warm-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 11px;
   margin: 11px 0 0;
+  min-height: 44px;
+}
+
+.hero-warm-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
   padding: 0;
   border: 0;
   background: none;
@@ -435,6 +439,24 @@ body:not(.is-complex) .time { visibility: hidden; }
   line-height: 22px;
   text-align: left;
 }
+
+.week-cal {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0 -10px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.week-cal svg { display: block; }
+
+.week-cal:active { opacity: 0.72; }
 
 .hero-warm-btn .disclosure { color: #8e8e93; }
 
@@ -593,10 +615,20 @@ body:not(.is-complex) .time { visibility: hidden; }
 
 .step-dot {
   flex: none;
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--accent);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.row.is-open .step-dot,
+.sub.is-open > .sub-head .step-dot,
+.hero-copy.is-warm-open .hero-warm-btn .step-dot {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .sub-title {
@@ -1044,20 +1076,6 @@ body:not(.is-complex) .time { visibility: hidden; }
 
 .row.is-open .explain:has(.step-actions:not(:empty)) { padding-bottom: 11px; }
 
-.week-launch {
-  width: 100%;
-  margin: 0;
-  padding: 11px 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 27px;
-  letter-spacing: -0.01em;
-  text-align: left;
-}
-
 .explain > p,
 .explain > ul {
   flex: 1;
@@ -1490,7 +1508,8 @@ body.is-playing { overflow: hidden; }
   .num,
   .dow,
   .tag,
-  .dot {
+  .dot,
+  .step-dot {
     transition: none;
   }
 }

@@ -384,16 +384,20 @@ function heroKids(day) {
     ]),
     h("p", { class: "hero-sub", text: day.sub }),
     h("div", { class: "hero-warm" }, [
-      h("button", {
-        type: "button",
-        class: "hero-warm-btn",
-        "data-hero-warm": "1",
-        "aria-expanded": state.heroWarm ? "true" : "false",
-      }, [
-        h("span", { text: "Warm up" }),
+      h("div", { class: "hero-warm-bar" }, [
+        h("button", {
+          type: "button",
+          class: "hero-warm-btn",
+          "data-hero-warm": "1",
+          "aria-expanded": state.heroWarm ? "true" : "false",
+        }, [
+          h("span", { class: "step-dot", "aria-hidden": "true" }),
+          h("span", { text: "Warm up" }),
+        ]),
+        weekButton(),
       ]),
       h("div", { class: "hero-warm-list" }, [
-        h("div", { class: "hero-warm-list-inner", inert: state.heroWarm ? null : "" }, steps.map((item, i) => exerciseRow(item, `hero-warm-${state.sel}-${i}`, false))),
+        h("div", { class: "hero-warm-list-inner", inert: state.heroWarm ? null : "" }, steps.map((item, i) => exerciseRow(item, `hero-warm-${state.sel}-${i}`, false, { stepDot: true }))),
       ]),
     ]),
   ];
@@ -475,9 +479,19 @@ function exerciseRow(item, key, withTarget, swapMeta) {
   return row;
 }
 
+function weekButton() {
+  const btn = h("button", {
+    type: "button",
+    class: "week-cal",
+    "data-week": "1",
+    "aria-label": "This week",
+  });
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 3.5v3.2M16 3.5v3.2M3.5 10h17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  return btn;
+}
+
 function extra() {
   return h("div", { class: "refs", id: "extra" }, [
-    h("button", { type: "button", class: "week-launch", "data-week": "1", text: "This week" }),
     section("warm", "Warm ups", warmBody()),
     section("stretch", "Stretching", stretchBody()),
     section("plan", "Progression", progressBody()),
