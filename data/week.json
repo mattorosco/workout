@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "weekStart": "2026-12-21",
-  "weekEnd": "2026-12-27",
-  "weekLabel": "Week 4",
-  "phase": "Week 4 · Add load again",
+  "weekStart": "2026-12-28",
+  "weekEnd": "2027-01-03",
+  "weekLabel": "Week 5",
+  "phase": "Week 5 · One set per lift",
   "focus": "Push, pull, legs + runs",
-  "meta": "Week 4 · Dec 21 - 27 · Push, pull, legs + runs",
-  "footnote": "Updated by Grok Bot on Sun, Dec 20. Updated every Sunday.",
+  "meta": "Week 5 · Dec 28 - Jan 3 · Push, pull, legs + runs",
+  "footnote": "Updated by Grok Bot on Sun, Dec 27. Updated every Sunday.",
   "aliases": {
     "Single leg calf raises": "Single leg calf raise, straight knee"
   },
@@ -68,7 +68,7 @@
     },
     "Neck harness": {
       "bullets": [
-        "Wear the harness with a 35 lb plate hanging below",
+        "Wear the harness with a 40 lb plate hanging below",
         "Nod your chin toward your chest for 3 seconds",
         "Return for 3 seconds"
       ]
@@ -145,7 +145,7 @@
     },
     "Serratus punch, lying on your back": {
       "bullets": [
-        "Lie on your back holding a 25 lb dumbbell straight up",
+        "Lie on your back holding a 35 lb dumbbell straight up",
         "Push your shoulder blade toward the ceiling with a straight elbow",
         "Lower for 3 seconds"
       ]
@@ -253,7 +253,7 @@
     {
       "lead": "Sets",
       "title": "To failure, full rest",
-      "detail": "Warm up sets, then 1 - 2 working sets to failure. Rest 2 - 3 min. 4 sec down, 1 sec up"
+      "detail": "Warm up sets, then 1 working set to failure. Rest 2 - 3 min. 4 sec down, 1 sec up"
     }
   ],
   "progression": [
@@ -264,15 +264,15 @@
     },
     {
       "lead": "Week 4",
-      "title": "Add load again · you are in week 4",
-      "detail": "Dips with 35 lb, floor press 60 lb each, overhead press 85 lb, row 115 lb, goblet squat 70 lb, Romanian deadlift 130 lb, split squat 50 lb each. Two working sets to failure, rest 2 - 3 min.",
-      "status": "Now",
-      "tone": "ok"
+      "title": "Add load again",
+      "detail": "Dips with 35 lb, floor press 60 lb each, overhead press 85 lb, row 115 lb, goblet squat 70 lb, Romanian deadlift 130 lb, split squat 50 lb each. Two working sets to failure, rest 2 - 3 min."
     },
     {
-      "lead": "Weeks 5 - 6",
-      "title": "One set per lift",
-      "detail": "Drop to 1 working set to failure per movement and keep adding weight"
+      "lead": "Week 5",
+      "title": "One set per lift · you are in week 5",
+      "detail": "One working set to failure per big lift, and keep adding weight",
+      "status": "Now",
+      "tone": "ok"
     },
     {
       "lead": "Week 6+",
@@ -288,37 +288,37 @@
     ],
     "rows": [
       [
-        "Mon 21",
+        "Mon 28",
         "Push: weighted dips, floor press, overhead press",
         "Run, 15 - 20 min"
       ],
       [
-        "Tue 22",
+        "Tue 29",
         "Legs A: goblet squat, RDL, wall sit, calf raise",
         "None"
       ],
       [
-        "Wed 23",
+        "Wed 30",
         "Pull: weighted pull ups, rows, neck, grip",
         "Optional run, 15 min"
       ],
       [
-        "Thu 24",
+        "Thu 31",
         "Serratus + hips and feet",
         "None"
       ],
       [
-        "Fri 25",
+        "Fri 1",
         "Legs B: split squat, single leg RDL, step downs",
         "None"
       ],
       [
-        "Sat 26",
+        "Sat 2",
         "Optional push or pull",
         "Run, 20 - 25 min"
       ],
       [
-        "Sun 27",
+        "Sun 3",
         "Rest + hips and feet",
         "Walk, up to 2.5 - 3 mi"
       ]
@@ -402,10 +402,10 @@
       "items": [
         {
           "name": "Single leg glute bridge · 25 lb kettlebell",
-          "dose": "2 × 12/side · 25 lb",
+          "dose": "2 × 15/side · 25 lb",
           "cue": "Hips level, drive through the heel",
           "sets": 2,
-          "reps": 12,
+          "reps": 15,
           "perSide": true,
           "rest": 60,
           "secPerRep": 4,
@@ -413,20 +413,20 @@
         },
         {
           "name": "Tibialis raise at a wall",
-          "dose": "2 × 25",
+          "dose": "2 × 30",
           "cue": "Heels out, toes toward the shins",
           "sets": 2,
-          "reps": 25,
+          "reps": 30,
           "perSide": false,
           "rest": 45,
           "secPerRep": 3
         },
         {
           "name": "Single leg calf raise, straight knee · 35 lb dumbbell",
-          "dose": "2 × 15/side · 35 lb",
+          "dose": "2 × 18/side · 35 lb",
           "cue": "Knee locked, lower below the step",
           "sets": 2,
-          "reps": 15,
+          "reps": 18,
           "perSide": true,
           "rest": 60,
           "secPerRep": 5,
@@ -443,21 +443,21 @@
       "items": [
         {
           "name": "Serratus punch, lying on your back",
-          "dose": "2 × 15 · 25 lb",
+          "dose": "2 × 12 · 35 lb",
           "cue": "Punch the shoulder blade forward",
           "sets": 2,
-          "reps": 15,
+          "reps": 12,
           "perSide": false,
           "rest": 60,
           "secPerRep": 4,
-          "weight": "25 lb"
+          "weight": "35 lb"
         },
         {
           "name": "Push up plus",
-          "dose": "2 × 15",
+          "dose": "2 × 18",
           "cue": "Push the shoulder blades apart",
           "sets": 2,
-          "reps": 15,
+          "reps": 18,
           "perSide": false,
           "rest": 60,
           "secPerRep": 4,
@@ -465,14 +465,12 @@
         },
         {
           "name": "Suitcase carry · 35 lb dumbbell",
-          "dose": "2 × 35 - 45 sec/side · 35 lb",
+          "dose": "2 × 45 sec/side · 35 lb",
           "cue": "Ribs down, shoulders level",
           "sets": 2,
-          "seconds": 40,
+          "seconds": 45,
           "perSide": true,
           "rest": 60,
-          "secondsMin": 35,
-          "secondsMax": 45,
           "weight": "35 lb"
         }
       ]
@@ -483,49 +481,49 @@
       "kind": "push",
       "gap": "rest",
       "rest": 150,
-      "note": "Warm up set first. 2 working sets to failure. Rest 2 - 3 min.",
+      "note": "Warm up set first. 1 working set to failure. Rest 2 - 3 min.",
       "items": [
         {
           "name": "Dips",
-          "dose": "2 × 6 - 10 · 35 lb",
+          "dose": "1 × 6 - 10 · 40 lb",
           "cue": "Chest forward, elbows back. Warm up 1 × 6 bodyweight, then 35 lb between your feet",
-          "target": "2 × 10 · 35 lb",
-          "sets": 2,
+          "target": "1 × 10 · 40 lb",
+          "sets": 1,
           "reps": 6,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
           "unit": "reps to failure",
           "repsMax": 10,
-          "weight": "35 lb"
+          "weight": "40 lb"
         },
         {
           "name": "Dumbbell floor press · two plate loaded handles",
-          "dose": "2 × 8 - 10 · 60 lb each",
+          "dose": "1 × 8 - 10 · 65 lb each",
           "cue": "Pause on the floor, press up. Warm up 35 lb each",
-          "target": "2 × 10 · 60 lb each",
-          "sets": 2,
+          "target": "1 × 10 · 65 lb each",
+          "sets": 1,
           "reps": 8,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
           "unit": "reps to failure",
           "repsMax": 10,
-          "weight": "60 lb each"
+          "weight": "65 lb each"
         },
         {
           "name": "Overhead press · barbell",
-          "dose": "2 × 6 - 8 · 85 lb",
+          "dose": "1 × 6 - 8 · 90 lb",
           "cue": "Press straight up, legs locked. Warm up 60 lb",
-          "target": "2 × 8 · 85 lb",
-          "sets": 2,
+          "target": "1 × 8 · 90 lb",
+          "sets": 1,
           "reps": 6,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
           "unit": "reps to failure",
           "repsMax": 8,
-          "weight": "85 lb"
+          "weight": "90 lb"
         }
       ]
     },
@@ -535,54 +533,54 @@
       "kind": "pull",
       "gap": "rest",
       "rest": 150,
-      "note": "Warm up set first. 2 working sets to failure. Rest 2 - 3 min.",
+      "note": "Warm up set first. 1 working set to failure. Rest 2 - 3 min.",
       "items": [
         {
           "name": "Pull ups",
-          "dose": "2 × 5 - 8 · 25 lb",
+          "dose": "1 × 5 - 8 · 30 lb",
           "cue": "Chest toward the bar, lower straight",
-          "target": "2 × 8 · 25 lb",
-          "sets": 2,
+          "target": "1 × 8 · 30 lb",
+          "sets": 1,
           "reps": 5,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
           "unit": "reps to failure",
           "repsMax": 8,
-          "weight": "25 lb"
+          "weight": "30 lb"
         },
         {
           "name": "Bent over row · barbell",
-          "dose": "2 × 8 - 10 · 115 lb",
+          "dose": "1 × 8 - 10 · 120 lb",
           "cue": "Flat back, bar to the lower ribs. Warm up 80 lb",
-          "target": "2 × 10 · 115 lb",
-          "sets": 2,
+          "target": "1 × 10 · 120 lb",
+          "sets": 1,
           "reps": 8,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
           "unit": "reps to failure",
           "repsMax": 10,
-          "weight": "115 lb"
+          "weight": "120 lb"
         },
         {
-          "name": "Neck harness · 35 lb",
-          "dose": "1 × 15 · 35 lb",
+          "name": "Neck harness · 40 lb",
+          "dose": "1 × 15 · 40 lb",
           "cue": "Chin to the chest, torso still",
-          "target": "1 × 15 · 35 lb",
+          "target": "1 × 15 · 40 lb",
           "sets": 1,
           "reps": 15,
           "perSide": false,
           "rest": 60,
           "secPerRep": 6,
-          "weight": "35 lb"
+          "weight": "40 lb"
         },
         {
           "name": "Grippers",
-          "dose": "2 × 12/hand",
+          "dose": "2 × 15/hand",
           "cue": "Straight wrist, close fully",
           "sets": 2,
-          "reps": 12,
+          "reps": 15,
           "perSide": true,
           "rest": 60,
           "secPerRep": 4
@@ -595,54 +593,54 @@
       "kind": "strength",
       "gap": "rest",
       "rest": 150,
-      "note": "Warm up set first. 2 working sets to failure. Rest 2 - 3 min.",
+      "note": "Warm up set first. 1 working set to failure. Rest 2 - 3 min.",
       "items": [
         {
           "name": "Goblet squat · plate loaded handle",
-          "dose": "2 × 8 - 10 · 70 lb",
+          "dose": "1 × 8 - 10 · 75 lb",
           "cue": "Elbows inside knees, drive through midfoot",
-          "target": "2 × 10 · 70 lb",
-          "sets": 2,
+          "target": "1 × 10 · 75 lb",
+          "sets": 1,
           "reps": 8,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
           "unit": "reps to failure",
           "repsMax": 10,
-          "weight": "70 lb"
+          "weight": "75 lb"
         },
         {
           "name": "Romanian deadlift · barbell",
-          "dose": "2 × 8 - 10 · 130 lb",
+          "dose": "1 × 8 - 10 · 140 lb",
           "cue": "Hips back, bar close to the legs. Warm up 90 lb",
-          "target": "2 × 10 · 130 lb",
-          "sets": 2,
+          "target": "1 × 10 · 140 lb",
+          "sets": 1,
           "reps": 8,
           "perSide": false,
           "rest": 150,
           "secPerRep": 5,
           "unit": "reps to failure",
           "repsMax": 10,
-          "weight": "130 lb"
+          "weight": "140 lb"
         },
         {
           "name": "Spanish squat or wall sit",
-          "dose": "2 × 55 sec · 35 lb dumbbell",
+          "dose": "2 × 60 sec · 35 lb dumbbell",
           "cue": "Thighs parallel, knees over midfoot",
-          "target": "2 × 55 sec · 35 lb",
+          "target": "2 × 60 sec · 35 lb",
           "sets": 2,
-          "seconds": 55,
+          "seconds": 60,
           "perSide": false,
           "rest": 90,
           "weight": "35 lb"
         },
         {
           "name": "Single leg calf raise, straight knee · 35 lb dumbbell",
-          "dose": "2 × 18/side · 35 lb",
+          "dose": "2 × 20/side · 35 lb",
           "cue": "Knee locked, lower below the step",
-          "target": "2 × 18/side · 35 lb",
+          "target": "2 × 20/side · 35 lb",
           "sets": 2,
-          "reps": 18,
+          "reps": 20,
           "perSide": true,
           "rest": 90,
           "secPerRep": 5,
@@ -656,28 +654,28 @@
       "kind": "strength",
       "gap": "rest",
       "rest": 120,
-      "note": "Warm up set first. 2 working sets to failure. Rest 2 - 3 min.",
+      "note": "Warm up set first. 1 working set to failure. Rest 2 - 3 min.",
       "items": [
         {
           "name": "Rear foot elevated split squat · two plate loaded handles",
-          "dose": "2 × 8/side · 50 lb each",
+          "dose": "1 × 8/side · 55 lb each",
           "cue": "Lower straight down, drive the front heel. Warm up 25 lb each",
-          "target": "2 × 8/side · 50 lb each",
-          "sets": 2,
+          "target": "1 × 8/side · 55 lb each",
+          "sets": 1,
           "reps": 8,
           "perSide": true,
           "rest": 120,
           "secPerRep": 5,
           "unit": "reps to failure",
-          "weight": "50 lb each"
+          "weight": "55 lb each"
         },
         {
           "name": "Single leg RDL · 35 lb dumbbell",
-          "dose": "2 × 12/side · 35 lb",
+          "dose": "1 × 15/side · 35 lb",
           "cue": "Hips square, weight opposite the standing leg",
-          "target": "2 × 12/side · 35 lb",
-          "sets": 2,
-          "reps": 12,
+          "target": "1 × 15/side · 35 lb",
+          "sets": 1,
+          "reps": 15,
           "perSide": true,
           "rest": 120,
           "secPerRep": 5,
@@ -686,11 +684,11 @@
         },
         {
           "name": "Step downs, 6 in box · 25 lb kettlebell",
-          "dose": "2 × 12/side · 25 lb",
+          "dose": "2 × 15/side · 25 lb",
           "cue": "Hips level, knee tracks the toes",
-          "target": "2 × 12/side · 25 lb",
+          "target": "2 × 15/side · 25 lb",
           "sets": 2,
-          "reps": 12,
+          "reps": 15,
           "perSide": true,
           "rest": 90,
           "secPerRep": 5,
@@ -788,9 +786,9 @@
     {
       "id": "mon",
       "short": "Mon",
-      "date": 21,
-      "iso": "2026-12-21",
-      "label": "Mon, Dec 21",
+      "date": 28,
+      "iso": "2026-12-28",
+      "label": "Mon, Dec 28",
       "tag": "Push",
       "name": "Push + run",
       "sub": "Run, then dips, floor press and overhead press",
@@ -828,9 +826,9 @@
     {
       "id": "tue",
       "short": "Tue",
-      "date": 22,
-      "iso": "2026-12-22",
-      "label": "Tue, Dec 22",
+      "date": 29,
+      "iso": "2026-12-29",
+      "label": "Tue, Dec 29",
       "tag": "Legs",
       "name": "Legs A",
       "sub": "Goblet squat, Romanian deadlift, wall sit, calf raise",
@@ -848,9 +846,9 @@
     {
       "id": "wed",
       "short": "Wed",
-      "date": 23,
-      "iso": "2026-12-23",
-      "label": "Wed, Dec 23",
+      "date": 30,
+      "iso": "2026-12-30",
+      "label": "Wed, Dec 30",
       "tag": "Pull",
       "name": "Pull + optional run",
       "sub": "Pull ups, rows, neck and grip, optional run",
@@ -891,9 +889,9 @@
     {
       "id": "thu",
       "short": "Thu",
-      "date": 24,
-      "iso": "2026-12-24",
-      "label": "Thu, Dec 24",
+      "date": 31,
+      "iso": "2026-12-31",
+      "label": "Thu, Dec 31",
       "tag": "PT",
       "name": "Serratus + hips and feet",
       "sub": "Serratus, glute bridge, calf and tibialis",
@@ -914,9 +912,9 @@
     {
       "id": "fri",
       "short": "Fri",
-      "date": 25,
-      "iso": "2026-12-25",
-      "label": "Fri, Dec 25",
+      "date": 1,
+      "iso": "2027-01-01",
+      "label": "Fri, Jan 1",
       "tag": "Legs",
       "name": "Legs B",
       "sub": "Split squat, single leg RDL, step downs",
@@ -934,9 +932,9 @@
     {
       "id": "sat",
       "short": "Sat",
-      "date": 26,
-      "iso": "2026-12-26",
-      "label": "Sat, Dec 26",
+      "date": 2,
+      "iso": "2027-01-02",
+      "label": "Sat, Jan 2",
       "tag": "Run",
       "name": "Long run",
       "sub": "Your longest run of the week",
@@ -987,9 +985,9 @@
     {
       "id": "sun",
       "short": "Sun",
-      "date": 27,
-      "iso": "2026-12-27",
-      "label": "Sun, Dec 27",
+      "date": 3,
+      "iso": "2027-01-03",
+      "label": "Sun, Jan 3",
       "tag": "Rest",
       "name": "Rest + walk",
       "sub": "Walk, then hips and feet",

@@ -28,13 +28,13 @@ test("Chicago date rolls at Central midnight, not UTC", () => {
 });
 
 test("this week opens on the matching Chicago day", () => {
-  const monday = selectIndex("2026-12-21", data);
+  const monday = selectIndex("2026-12-28", data);
   assert.deepEqual(monday, { sel: 0, today: 0, mode: "in" });
   assert.equal(data.days[monday.sel].name, "Push + run");
-  const tuesday = selectIndex("2026-12-22", data);
+  const tuesday = selectIndex("2026-12-29", data);
   assert.equal(data.days[tuesday.sel].name, "Legs A");
-  assert.equal(eyebrow(data.days[0], 0, monday, data.weekLabel), "Today · Mon, Dec 21");
-  const before = selectIndex("2026-12-20", data);
+  assert.equal(eyebrow(data.days[0], 0, monday, data.weekLabel), "Today · Mon, Dec 28");
+  const before = selectIndex("2026-12-27", data);
   assert.deepEqual(before, { sel: 6, today: 6, mode: "before" });
   assert.equal(data.days[before.sel].name, "Rest + walk");
   assert.equal(eyebrow(data.days[6], 6, before, data.weekLabel), "Today · Sun");
@@ -98,10 +98,10 @@ test("guided speech matches the set call and times reps at about 3 seconds", () 
   const steps = buildSteps(day, data);
   const goblet = steps.find((s) => s.type === "work" && s.title === "Goblet squat");
   assert.ok(goblet);
-  assert.equal(goblet.speech, "Set 1 of 2, 8 reps to failure, go");
+  assert.equal(goblet.speech, "8 reps to failure, go");
   assert.equal(goblet.seconds, 40);
   const works = steps.filter((s) => s.type === "work" && s.title === "Goblet squat");
-  assert.equal(works.length, 2);
+  assert.equal(works.length, 1);
   const between = steps[steps.indexOf(works[0]) + 1];
   assert.equal(between.type, "rest");
   assert.equal(between.seconds, 150);
@@ -111,7 +111,7 @@ test("per-side work speaks left and right and strength rests between sides", () 
   const day = visibleBlocks(data.days[4], false, data);
   const steps = buildSteps(day, data);
   const presses = steps.filter((s) => s.type === "work" && s.title === "Rear foot elevated split squat");
-  assert.equal(presses.length, 4);
+  assert.equal(presses.length, 2);
   assert.match(presses[0].speech, /left side/);
   assert.match(presses[1].speech, /right side/);
   const sideSwitch = steps[steps.indexOf(presses[0]) + 1];
@@ -123,8 +123,8 @@ test("timed holds count down", () => {
   const day = visibleBlocks(data.days[1], false, data);
   const steps = buildSteps(day, data);
   const hold = steps.find((s) => s.type === "work" && s.title === "Spanish squat or wall sit");
-  assert.equal(hold.seconds, 55);
-  assert.match(hold.speech, /55 seconds, go/);
+  assert.equal(hold.seconds, 60);
+  assert.match(hold.speech, /60 seconds, go/);
 });
 
 test("every work item stores timing and every named move has how-to info", () => {
