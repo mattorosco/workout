@@ -1,4 +1,4 @@
-const CACHE = "workout-preview-v8";
+const CACHE = "workout-preview-v9";
 const CACHE_PREFIX = "workout-preview-";
 
 const SHELL = [
